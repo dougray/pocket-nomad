@@ -108,6 +108,8 @@ final class DriveMode {
     private var loggedConnection: [MeshFirmware: String] = [:]
     private var loggedNotes: [MeshFirmware: String] = [:]
     private var lastHeartbeat: Date?
+    /// The fix at the last heartbeat, for "moving" or "stopped" in the next one.
+    private var heartbeatFix: CLLocation?
     private var samplesAtHeartbeat = 0
     private var briefDropsAtHeartbeat: [MeshFirmware: Int] = [:]
     private var noRadio = NoRadioWatch()
@@ -186,6 +188,7 @@ final class DriveMode {
         loggedConnection = [:]
         loggedNotes = [:]
         lastHeartbeat = nil
+        heartbeatFix = nil
         samplesAtHeartbeat = coverage.samples.count
         briefDropsAtHeartbeat = Dictionary(uniqueKeysWithValues: mesh.links.map { ($0.firmware, $0.briefDrops) })
         noRadio = NoRadioWatch()
@@ -375,9 +378,15 @@ final class DriveMode {
         let t = now()
         if let last = lastHeartbeat, t.timeIntervalSince(last) < 60 { return }
         lastHeartbeat = t
-        let gps: String
+        var gps: String
         if let fix = coverage.freshFix() {
             gps = "GPS ±\(Int(fix.horizontalAccuracy)) m"
+            // Whether the phone was moving says whether a drop is the radios being left behind.
+            if let before = heartbeatFix {
+                gps += " · " + DriveMode.motion(meters: fix.distance(from: before),
+                                                seconds: fix.timestamp.timeIntervalSince(before.timestamp))
+            }
+            heartbeatFix = fix
         } else {
             gps = "no fresh GPS fix"
         }
@@ -388,8 +397,28 @@ final class DriveMode {
             if n > 0 { drops += " · \(l.firmware.displayName) brief drop ×\(n)" }
             briefDropsAtHeartbeat[l.firmware] = l.briefDrops
         }
-        log.note("still running · \(gps) · \(points - samplesAtHeartbeat) new coverage points\(drops) · app \(Self.appState)")
+        log.note("still running · \(gps) · \(points - samplesAtHeartbeat) new coverage points\(drops) · app \(Self.appState) · \(Self.memoryLine)")
         samplesAtHeartbeat = points
+    }
+
+    /// "stopped" under 3 km/h, else the average speed between two fixes, for the drive log.
+    nonisolated static func motion(meters: Double, seconds: Double) -> String {
+        guard seconds > 0 else { return "stopped" }
+        let kmh = meters / seconds * 3.6
+        return kmh < 3 ? "stopped" : "moving \(Int(kmh.rounded())) km/h"
+    }
+
+    /// The app's memory footprint (what iOS judges it by), for spotting growth on long drives.
+    static var memoryLine: String {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        guard kr == KERN_SUCCESS else { return "memory unknown" }
+        return "memory \(info.phys_footprint / 1_048_576) MB"
     }
 
     /// A link state in drive-log words.

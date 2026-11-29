@@ -152,6 +152,8 @@ class DriveMode(
     private val loggedConnection = mutableMapOf<Firmware, String>()
     private val loggedNotes = mutableMapOf<Firmware, String?>()
     private var lastHeartbeatMillis: Long? = null
+    /** The fix at the last heartbeat, for "moving" or "stopped" in the next one. */
+    private var heartbeatFix: Fix? = null
     private var samplesAtHeartbeat = 0
     /** Each radio's MeshService.briefDrops at the last heartbeat. */
     private val dropsAtHeartbeat = mutableMapOf<Firmware, Int>()
@@ -192,6 +194,7 @@ class DriveMode(
         loggedConnection.clear()
         loggedNotes.clear()
         lastHeartbeatMillis = null
+        heartbeatFix = null
         samplesAtHeartbeat = coverage.samples.size
         dropsAtHeartbeat.clear()
         noRadioSince = null
@@ -313,14 +316,19 @@ class DriveMode(
         if (last != null && t - last < 60_000) return
         lastHeartbeatMillis = t
         val fix = coverage.freshFix()
-        val gps = if (fix != null) "GPS ±${fix.accuracy.toInt()} m" else "no fresh GPS fix"
+        var gps = if (fix != null) "GPS ±${fix.accuracy.toInt()} m" else "no fresh GPS fix"
+        // Whether the phone was moving says whether a drop is the radios being left behind.
+        if (fix != null) {
+            heartbeatFix?.let { before -> gps += " · " + motion(metersBetween(before, fix), (fix.timeMillis - before.timeMillis) / 1000.0) }
+            heartbeatFix = fix
+        }
         val points = coverage.samples.size
         val drops = radios.mapNotNull { (fw, mesh) ->
             val n = mesh.briefDrops - (dropsAtHeartbeat[fw] ?: mesh.briefDrops)
             dropsAtHeartbeat[fw] = mesh.briefDrops
             if (n > 0) (if (radios.size > 1) "${fw.displayName} " else "") + "brief drop ×$n" else null
         }
-        log((listOf("still running", gps, "${points - samplesAtHeartbeat} new coverage points") + drops).joinToString(" · "))
+        log((listOf("still running", gps, "${points - samplesAtHeartbeat} new coverage points") + drops + memoryLine()).joinToString(" · "))
         samplesAtHeartbeat = points
     }
 
@@ -402,4 +410,27 @@ class DriveMode(
     private fun note(text: String?) {
         if (state.pingNote != text) _state.value = state.copy(pingNote = text)
     }
+}
+
+/** "stopped" under 3 km/h, else the average speed between two fixes, for the drive log. */
+internal fun motion(meters: Double, seconds: Double): String {
+    if (seconds <= 0) return "stopped"
+    val kmh = meters / seconds * 3.6
+    return if (kmh < 3) "stopped" else "moving ${Math.round(kmh)} km/h"
+}
+
+/** Great-circle distance in metres. */
+internal fun metersBetween(a: Fix, b: Fix): Double {
+    val r = 6_371_000.0
+    val dLat = Math.toRadians(b.latitude - a.latitude)
+    val dLon = Math.toRadians(b.longitude - a.longitude)
+    val h = Math.sin(dLat / 2).let { it * it } +
+        Math.cos(Math.toRadians(a.latitude)) * Math.cos(Math.toRadians(b.latitude)) * Math.sin(dLon / 2).let { it * it }
+    return 2 * r * Math.asin(Math.min(1.0, Math.sqrt(h)))
+}
+
+/** The app's Java heap in use, for spotting growth on long drives. */
+internal fun memoryLine(): String {
+    val rt = Runtime.getRuntime()
+    return "memory ${(rt.totalMemory() - rt.freeMemory()) / 1_048_576} MB"
 }

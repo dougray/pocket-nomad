@@ -83,8 +83,8 @@ enum CoverageNetworkFilter: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .both: "Both networks"
-        case .meshtastic: "Meshtastic only"
-        case .meshcore: "MeshCore only"
+        case .meshtastic: "\(MeshFirmware.meshtastic.displayName) only"
+        case .meshcore: "\(MeshFirmware.meshcore.displayName) only"
         }
     }
     var network: MeshFirmware? { MeshFirmware(rawValue: rawValue) }
@@ -518,8 +518,8 @@ struct OfflineMapView: View {
             if controller.coverageColor == .network || twoNetworks {
                 // Network colours: the fill in "colour by network", otherwise the hexagon edge.
                 HStack(spacing: 8) {
-                    if controller.coverageNetwork.includes(.meshtastic) { networkKey(RadioColors.meshtastic, "Meshtastic") }
-                    if controller.coverageNetwork.includes(.meshcore) { networkKey(RadioColors.meshcore, "MeshCore") }
+                    if controller.coverageNetwork.includes(.meshtastic) { networkKey(RadioColors.meshtastic, MeshFirmware.meshtastic.displayName) }
+                    if controller.coverageNetwork.includes(.meshcore) { networkKey(RadioColors.meshcore, MeshFirmware.meshcore.displayName) }
                     if controller.coverageNetwork == .both { networkKey(.white, "Both") }
                 }
                 if controller.coverageColor == .signal {
@@ -557,8 +557,8 @@ struct OfflineMapView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Mesh radios").font(.caption.weight(.semibold))
             HStack(spacing: 10) {
-                legendDot(RadioColors.meshtastic, "Meshtastic")
-                legendDot(RadioColors.meshcore, "MeshCore")
+                legendDot(RadioColors.meshtastic, MeshFirmware.meshtastic.displayName)
+                legendDot(RadioColors.meshcore, MeshFirmware.meshcore.displayName)
             }
             HStack(spacing: 6) {
                 Circle().fill(Color.gray).frame(width: 12, height: 12).overlay(Circle().stroke(.white, lineWidth: 2))

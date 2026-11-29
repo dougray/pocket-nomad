@@ -76,8 +76,9 @@ struct ConditionsView: View {
             quakesSection
             spaceSection
             radioSection
+            balloonSection
             Section {
-                Text("Sources: USGS (earthquakes), US National Weather Service (alerts), Open-Meteo (forecast, CC BY 4.0), NOAA Space Weather Prediction Center and NOAA Weather Radio. All free, no accounts. Alerts and the forecast are asked for your position rounded to about 7 miles; the rest download whole regions and are filtered on this phone.")
+                Text("Sources: USGS (earthquakes), US National Weather Service (alerts), Open-Meteo (forecast, CC BY 4.0), NOAA Space Weather Prediction Center, NOAA Weather Radio and SondeHub (weather balloons). All free, no accounts. Alerts, the forecast and weather balloons are asked for your position rounded to about 7 miles; the rest download whole regions and are filtered on this phone.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -276,6 +277,52 @@ struct ConditionsView: View {
                 Text("Update to see how solar activity affects HF radio and GPS.").font(.subheadline).foregroundStyle(.secondary)
             }
         }
+    }
+
+    private var balloonSection: some View {
+        Section("Weather balloons") {
+            if let snap = store.balloons, let c = store.center {
+                let list = ConditionsParsers.nearestBalloons(snap.value, latitude: c.latitude, longitude: c.longitude)
+                if list.isEmpty {
+                    Text("None heard within \(fmt.distance(300)) in the past 6 hours. Weather offices launch them about 6 AM and 6 PM local time.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+                ForEach(list.prefix(10), id: \.0.serial) { b, _ in
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack {
+                            Text("\(b.type) \(b.serial)").font(.headline.monospacedDigit())
+                            Spacer()
+                            Text(ConditionsParsers.balloonWhere(b.latitude, b.longitude, from: (c.latitude, c.longitude), format: fmt.distance))
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        Text(balloonState(b)).font(.caption).foregroundStyle(.secondary)
+                        if let land = b.landing, !b.onGround {
+                            let place = ConditionsParsers.balloonWhere(land.latitude, land.longitude, from: (c.latitude, c.longitude), format: fmt.distance)
+                            let time = land.time.formatted(date: .omitted, time: .shortened)
+                            Label(land.time < Date() ? "Probably landed \(place) from you, about \(time)"
+                                                     : "Predicted to land \(place) from you, \(time)",
+                                  systemImage: "arrow.down.to.line")
+                                .font(.caption)
+                        }
+                    }
+                }
+                Text("Radiosondes hung under weather balloons, tracked by volunteers' receivers on SondeHub. Updated \(ConditionsParsers.age(snap.fetchedAt, now: Date())). A landed sonde can be found and is safe to pick up; it's fine to keep or return.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                Text("Update with location on to see weather balloons near you.").font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func balloonState(_ b: Balloon) -> String {
+        var parts = [ConditionsParsers.age(b.heardAt, now: Date())]
+        if b.onGround { parts.append("on the ground") }
+        else {
+            let last = Date().timeIntervalSince(b.heardAt) > 3600 ? "last heard at " : ""
+            parts.append(last + fmt.altitude(b.altitude) + (b.falling ? ", falling" : b.verticalSpeed > 1 ? ", rising" : ""))
+        }
+        if let f = b.frequencyMHz { parts.append(String(format: "%.3f MHz", f)) }
+        return parts.joined(separator: " · ")
     }
 
     private var radioSection: some View {

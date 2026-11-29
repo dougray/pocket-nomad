@@ -21,7 +21,7 @@ final class ConditionsStore {
     static let shared = ConditionsStore()
 
     enum Source: String, CaseIterable, Sendable {
-        case quakes, alerts, forecast, space, radio
+        case quakes, alerts, forecast, space, radio, balloons
         var title: String {
             switch self {
             case .quakes: "Earthquakes"
@@ -29,6 +29,7 @@ final class ConditionsStore {
             case .forecast: "Forecast"
             case .space: "Space weather"
             case .radio: "Weather radio"
+            case .balloons: "Weather balloons"
             }
         }
     }
@@ -38,6 +39,7 @@ final class ConditionsStore {
     private(set) var forecast: Snapshot<Forecast>?
     private(set) var space: Snapshot<SpaceWeather>?
     private(set) var radio: Snapshot<[WeatherRadioStation]>?
+    private(set) var balloons: Snapshot<[Balloon]>?
     /// The rounded position the alerts and forecast were asked for, kept for reading offline.
     private(set) var center: CLLocationCoordinate2D?
     private(set) var updating = false
@@ -73,6 +75,7 @@ final class ConditionsStore {
         forecast = load("forecast.json")
         space = load("space.json")
         radio = load("radio.json")
+        balloons = load("balloons.json")
         if let c: [Double] = load("center.json"), c.count == 2 { center = CLLocationCoordinate2D(latitude: c[0], longitude: c[1]) }
     }
 
@@ -133,12 +136,14 @@ final class ConditionsStore {
         let wantAlerts = point != nil && due(alerts?.fetchedAt, minInterval)
         let wantForecast = point != nil && due(forecast?.fetchedAt, minInterval)
         let wantRadio = due(radio?.fetchedAt, force ? minInterval : radioMaxAge)
+        let wantBalloons = point != nil && due(balloons?.fetchedAt, minInterval)
 
         async let q = wantQuakes ? Self.fetchQuakes(session) : nil
         async let s = wantSpace ? Self.fetchSpace(session) : nil
         async let a = wantAlerts ? Self.fetchAlerts(session, point!) : nil
         async let f = wantForecast ? Self.fetchForecast(session, point!) : nil
         async let r = wantRadio ? Self.fetchRadio(session) : nil
+        async let b = wantBalloons ? Self.fetchBalloons(session, point!) : nil
 
         if let result = await q { apply(result, .quakes) { quakes = Snapshot(fetchedAt: t, value: $0); save(quakes, "quakes.json") } }
         if let result = await s { apply(result, .space) { space = Snapshot(fetchedAt: t, value: $0); save(space, "space.json") } }
@@ -154,6 +159,7 @@ final class ConditionsStore {
         }
         if let result = await f { apply(result, .forecast) { forecast = Snapshot(fetchedAt: t, value: $0); save(forecast, "forecast.json") } }
         if let result = await r { apply(result, .radio) { radio = Snapshot(fetchedAt: t, value: $0); save(radio, "radio.json") } }
+        if let result = await b { apply(result, .balloons) { balloons = Snapshot(fetchedAt: t, value: $0); save(balloons, "balloons.json") } }
     }
 
     /// For "update when I open the app": only when the newest data is over half an hour old.
@@ -171,7 +177,7 @@ final class ConditionsStore {
     }
 
     func deleteAll() {
-        quakes = nil; alerts = nil; forecast = nil; space = nil; radio = nil; center = nil
+        quakes = nil; alerts = nil; forecast = nil; space = nil; radio = nil; balloons = nil; center = nil
         errors = [:]
         for f in (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? [] {
             try? FileManager.default.removeItem(at: f)
@@ -234,6 +240,22 @@ final class ConditionsStore {
             let vars = "temperature_2m,precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code"
             let data = try await get("https://api.open-meteo.com/v1/forecast?latitude=\(p.latitude)&longitude=\(p.longitude)&hourly=\(vars)&forecast_days=7&timezone=auto", s)
             return .success(try ConditionsParsers.parseForecast(data))
+        } catch { return .failure(error) }
+    }
+
+    /// Radiosondes heard in the last 6 hours within 300 km (SondeHub, free, no key), with predicted landings.
+    nonisolated private static func fetchBalloons(_ s: URLSession, _ p: CLLocationCoordinate2D) async -> Result<[Balloon], Error> {
+        do {
+            let data = try await get("https://api.v2.sondehub.org/sondes?lat=\(p.latitude)&lon=\(p.longitude)&distance=300000&last=21600", s)
+            var list = try ConditionsParsers.parseSondes(data)
+            if !list.isEmpty {
+                let ids = list.map(\.serial).joined(separator: ",")
+                if let pred = try? await get("https://api.v2.sondehub.org/predictions?vehicles=\(ids)", s),
+                   let landings = try? ConditionsParsers.parseLandings(pred) {
+                    for i in list.indices { list[i].landing = landings[list[i].serial] }
+                }
+            }
+            return .success(list)
         } catch { return .failure(error) }
     }
 

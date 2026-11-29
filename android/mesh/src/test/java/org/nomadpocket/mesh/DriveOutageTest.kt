@@ -193,4 +193,15 @@ class DriveOutageTest {
         assertTrue(log.any { it == "MeshCore radio connected again · recording it" })
     }
 
+
+    /** The heartbeat says whether the phone was moving, so a drop can be told from walking away. */
+    @Test fun heartbeatMotionAndDistance() {
+        assertEquals("stopped", motion(20.0, 60.0))
+        assertEquals("moving 90 km/h", motion(1500.0, 60.0))
+        assertEquals("stopped", motion(5.0, 0.0))
+        val d = metersBetween(Fix(30.2672, -97.7431, 5.0, 0), Fix(30.2762, -97.7431, 5.0, 0))
+        assertTrue("about 1 km per 0.009 degrees of latitude: $d", d in 990.0..1010.0)
+        assertTrue(memoryLine().matches(Regex("memory \\d+ MB")))
+    }
+
 }

@@ -31,13 +31,13 @@ enum GuideStore {
 
     static let categories: [GuideCategory] = {
         struct Index: Codable { let categories: [GuideCategory] }
-        guard let data = try? Data(contentsOf: root.appending(path: "index.json")),
+        guard let data = (try? Data(contentsOf: root.appending(path: "index.json"))).map(neutralize),
               let index = try? JSONDecoder().decode(Index.self, from: data) else { return [] }
         return index.categories
     }()
 
     static let checklists: [Checklist] = {
-        guard let data = try? Data(contentsOf: root.appending(path: "checklists.json")) else { return [] }
+        guard let data = (try? Data(contentsOf: root.appending(path: "checklists.json"))).map(neutralize) else { return [] }
         return (try? JSONDecoder().decode([Checklist].self, from: data)) ?? []
     }()
 
@@ -47,7 +47,14 @@ enum GuideStore {
     static func guide(file: String) -> Guide? { allGuides.first { $0.file == file } }
 
     static func html(for guide: Guide) -> String {
-        (try? String(contentsOf: root.appending(path: guide.file), encoding: .utf8)) ?? "<p>This guide is missing.</p>"
+        let html = (try? String(contentsOf: root.appending(path: guide.file), encoding: .utf8)) ?? "<p>This guide is missing.</p>"
+        return RadioNaming.neutral ? RadioNaming.scrub(html) : html
+    }
+
+    /// Guide titles and checklists with the radio projects' names swapped in a neutral build.
+    private static func neutralize(_ data: Data) -> Data {
+        guard RadioNaming.neutral, let s = String(data: data, encoding: .utf8) else { return data }
+        return Data(RadioNaming.scrub(s).utf8)
     }
 
     /// Builds the full-text index of the guides once per app build, so Ask and

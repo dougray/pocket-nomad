@@ -26,8 +26,8 @@ struct KnownRadiosSheet: View {
             Form {
                 Section {
                     if let updated = store.updated {
-                        LabeledContent("Meshtastic", value: store.meshtasticCount.formatted())
-                        LabeledContent("MeshCore", value: store.meshcoreCount.formatted())
+                        LabeledContent(MeshFirmware.meshtastic.displayName, value: store.meshtasticCount.formatted())
+                        LabeledContent(MeshFirmware.meshcore.displayName, value: store.meshcoreCount.formatted())
                         LabeledContent("Repeaters and routers", value: store.radios.count(where: { $0.role == .repeater }).formatted())
                         LabeledContent("Downloaded", value: updated.formatted(date: .abbreviated, time: .shortened))
                     } else {
@@ -59,9 +59,9 @@ struct KnownRadiosSheet: View {
                             .font(.footnote).foregroundStyle(.green)
                     }
                 } header: { Text("Download") } footer: {
-                    Text(center == nil
+                    Text(RadioNaming.scrubIfNeutral(center == nil
                          ? "Waiting for GPS. Radios are kept around where you are."
-                         : (usingGPS ? "Keeps radios around where you are. " : "No GPS fix yet, so this keeps radios around the middle of the map: move the map to your area first. ") + "Gets the public lists from meshmap.net (Meshtastic radios heard by the official MQTT server) and map.meshcore.io (MeshCore radios that uploaded their adverts), about 5 to 60 MB, and keeps only radios near you. Needs internet once. Your location isn't sent. Radios with ⛔, 🛑 or 🚫 in their name are left out.")
+                         : (usingGPS ? "Keeps radios around where you are. " : "No GPS fix yet, so this keeps radios around the middle of the map: move the map to your area first. ") + "Gets the public lists from meshmap.net (Meshtastic radios heard by the official MQTT server) and map.meshcore.io (MeshCore radios that uploaded their adverts), about 5 to 60 MB, and keeps only radios near you. Needs internet once. Your location isn't sent. Radios with ⛔, 🛑 or 🚫 in their name are left out."))
                 }
 
                 if store.updated != nil {
@@ -92,7 +92,7 @@ struct KnownRadioDetail: View {
                 Circle().fill(Color(uiColor: RadioColors.color(radio.firmware))).frame(width: 14, height: 14)
                 Text(radio.name).font(.headline).lineLimit(2)
             }
-            LabeledContent("System", value: radio.firmware == .meshcore ? "MeshCore" : "Meshtastic")
+            LabeledContent("System", value: radio.firmware.displayName)
             LabeledContent("Type", value: radio.roleLabel)
             if let seen = radio.lastSeen {
                 LabeledContent("Last reported", value: seen.formatted(.relative(presentation: .named)))

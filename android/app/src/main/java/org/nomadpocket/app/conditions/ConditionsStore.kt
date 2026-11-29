@@ -35,6 +35,7 @@ object ConditionsStore {
         val forecast: Snapshot<Forecast>? = null,
         val space: Snapshot<SpaceWeather>? = null,
         val radio: Snapshot<List<WeatherRadioStation>>? = null,
+        val balloons: Snapshot<List<Balloon>>? = null,
         /** The rounded position the alerts and forecast were asked for. */
         val center: Pair<Double, Double>? = null,
         val updating: Boolean = false,
@@ -74,6 +75,7 @@ object ConditionsStore {
             forecast = loadObj("forecast.json") { Forecast.fromJson(it) },
             space = loadObj("space.json") { SpaceWeather.fromJson(it) },
             radio = load("radio.json") { a -> (0 until a.length()).map { WeatherRadioStation.fromJson(a.getJSONObject(it)) } },
+            balloons = load("balloons.json") { a -> (0 until a.length()).map { Balloon.fromJson(a.getJSONObject(it)) } },
             center = loadObj("center.json") { it.getDouble("lat") to it.getDouble("lon") }?.value,
         )
     }
@@ -137,6 +139,7 @@ object ConditionsStore {
                 val sp = if (due(s0.space?.fetchedAtMillis, MIN_INTERVAL_MS)) async(Dispatchers.IO) { runCatching { fetchSpace() } } else null
                 val al = if (point != null && due(s0.alerts?.fetchedAtMillis, MIN_INTERVAL_MS)) async(Dispatchers.IO) { runCatching { fetchAlerts(point) } } else null
                 val fc = if (point != null && due(s0.forecast?.fetchedAtMillis, MIN_INTERVAL_MS)) async(Dispatchers.IO) { runCatching { fetchForecast(point) } } else null
+                val bl = if (point != null && due(s0.balloons?.fetchedAtMillis, MIN_INTERVAL_MS)) async(Dispatchers.IO) { runCatching { fetchBalloons(point) } } else null
                 val rd = if (due(s0.radio?.fetchedAtMillis, if (force) MIN_INTERVAL_MS else RADIO_MAX_AGE_MS)) async(Dispatchers.IO) { runCatching { fetchRadio() } } else null
                 q?.await()?.let { r -> r.onSuccess { v -> val s = Snapshot(t, v); _state.value = _state.value.copy(quakes = s); save("quakes.json", null, JSONArray(v.map { it.toJson() }), t) }.onFailure { errors["Earthquakes"] = words(it) } }
                 sp?.await()?.let { r -> r.onSuccess { v -> _state.value = _state.value.copy(space = Snapshot(t, v)); save("space.json", v.toJson(), null, t) }.onFailure { errors["Space weather"] = words(it) } }
@@ -146,6 +149,7 @@ object ConditionsStore {
                 }
                 fc?.await()?.let { r -> r.onSuccess { v -> _state.value = _state.value.copy(forecast = Snapshot(t, v)); save("forecast.json", v.toJson(), null, t) }.onFailure { errors["Forecast"] = words(it) } }
                 rd?.await()?.let { r -> r.onSuccess { v -> _state.value = _state.value.copy(radio = Snapshot(t, v)); save("radio.json", null, JSONArray(v.map { it.toJson() }), t) }.onFailure { errors["Weather radio"] = words(it) } }
+                bl?.await()?.let { r -> r.onSuccess { v -> _state.value = _state.value.copy(balloons = Snapshot(t, v)); save("balloons.json", null, JSONArray(v.map { it.toJson() }), t) }.onFailure { errors["Weather balloons"] = words(it) } }
             }
             _state.value = _state.value.copy(errors = errors)
         } finally {
@@ -198,6 +202,16 @@ object ConditionsStore {
     private fun fetchForecast(p: Pair<Double, Double>): Forecast {
         val vars = "temperature_2m,precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code"
         return ConditionsParsers.parseForecast(get("https://api.open-meteo.com/v1/forecast?latitude=${p.first}&longitude=${p.second}&hourly=$vars&forecast_days=7&timezone=auto"))
+    }
+
+    /** Radiosondes heard in the last 6 hours within 300 km (SondeHub, free, no key), with predicted landings. */
+    private fun fetchBalloons(p: Pair<Double, Double>): List<Balloon> {
+        val list = ConditionsParsers.parseSondes(get("https://api.v2.sondehub.org/sondes?lat=${p.first}&lon=${p.second}&distance=300000&last=21600"))
+        if (list.isEmpty()) return list
+        val landings = runCatching {
+            ConditionsParsers.parseLandings(get("https://api.v2.sondehub.org/predictions?vehicles=" + list.joinToString(",") { it.serial }))
+        }.getOrDefault(emptyMap())
+        return list.map { it.copy(landing = landings[it.serial]) }
     }
 
     private fun fetchRadio(): List<WeatherRadioStation> {

@@ -105,6 +105,32 @@ struct WeatherRadioStation: Codable, Equatable, Identifiable, Sendable {
     var id: String { callsign }
 }
 
+/// A weather balloon's radiosonde, from SondeHub's public tracker (amateur receivers upload what they hear).
+struct Balloon: Codable, Identifiable, Equatable, Sendable {
+    var serial: String
+    var type: String
+    var latitude: Double
+    var longitude: Double
+    /// Metres above sea level.
+    var altitude: Double
+    /// Metres per second, up positive.
+    var verticalSpeed: Double
+    var heardAt: Date
+    var frequencyMHz: Double?
+    var landing: Landing?
+
+    struct Landing: Codable, Equatable, Sendable {
+        var latitude: Double
+        var longitude: Double
+        var time: Date
+    }
+
+    var id: String { serial }
+    /// Launched sondes rise at about 5 m/s and fall faster after the balloon bursts.
+    var falling: Bool { verticalSpeed < -1 }
+    var onGround: Bool { altitude < 1500 && abs(verticalSpeed) < 1 }
+}
+
 /// What one download of one source holds, and when.
 struct Snapshot<Value: Codable & Sendable>: Codable, Sendable {
     var fetchedAt: Date

@@ -229,6 +229,65 @@ object ConditionsParsers {
             else -> "${s / 86_400} d ago"
         }
     }
+
+    // MARK: SondeHub weather balloons
+
+    /** `GET /sondes?lat&lon&distance&last`: the latest frame of each radiosonde, keyed by serial.
+     *  Who heard it (receiver callsigns and positions) is not kept. */
+    fun parseSondes(text: String): List<Balloon> {
+        val obj = try { JSONObject(text) } catch (e: Exception) { throw Failure("Not a sonde list") }
+        return obj.keys().asSequence().mapNotNull { serial ->
+            val f = obj.optJSONObject(serial) ?: return@mapNotNull null
+            val lat = f.num("lat") ?: return@mapNotNull null
+            val lon = f.num("lon") ?: return@mapNotNull null
+            val alt = f.num("alt") ?: return@mapNotNull null
+            val time = f.str("datetime")?.let { isoMillis(it) } ?: return@mapNotNull null
+            Balloon(serial, f.str("subtype") ?: f.str("type") ?: "Radiosonde", lat, lon, alt, f.num("vel_v") ?: 0.0, time, f.num("frequency"))
+        }.toList()
+    }
+
+    /** "2026-11-29T14:03:11.005000Z" (any number of fraction digits) to epoch millis. */
+    internal fun isoMillis(s: String): Long? {
+        val m = Regex("""^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?Z$""").find(s) ?: return null
+        val base = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+            .parse(m.groupValues[1])?.time ?: return null
+        val frac = m.groupValues[2].take(3).padEnd(3, '0').ifEmpty { "000" }.toLong()
+        return base + frac
+    }
+
+    /** `GET /predictions?vehicles=…`: each flight's predicted path; the landing is its last point. */
+    fun parseLandings(text: String): Map<String, Balloon.Landing> {
+        val arr = try { JSONArray(text) } catch (e: Exception) { throw Failure("Not a prediction list") }
+        val out = HashMap<String, Balloon.Landing>()
+        for (i in 0 until arr.length()) {
+            val p = arr.optJSONObject(i) ?: continue
+            val vehicle = p.str("vehicle") ?: continue
+            val path = try { JSONArray(p.str("data") ?: continue) } catch (e: Exception) { continue }
+            if (path.length() == 0) continue
+            val last = path.getJSONObject(path.length() - 1)
+            val lat = last.num("lat") ?: continue
+            val lon = last.num("lon") ?: continue
+            val t = last.num("time") ?: continue
+            out[vehicle] = Balloon.Landing(lat, lon, (t * 1000).toLong())
+        }
+        return out
+    }
+
+    /** Nearest first, with distance in km. */
+    fun nearestBalloons(list: List<Balloon>, latitude: Double, longitude: Double): List<Pair<Balloon, Double>> =
+        list.map { it to km(latitude, longitude, it.latitude, it.longitude) }.sortedBy { it.second }
+
+    /** Initial great-circle bearing in degrees from a to b. */
+    fun bearing(aLat: Double, aLon: Double, bLat: Double, bLon: Double): Double {
+        val p1 = Math.toRadians(aLat); val p2 = Math.toRadians(bLat); val dl = Math.toRadians(bLon - aLon)
+        val y = Math.sin(dl) * Math.cos(p2)
+        val x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)
+        return (Math.toDegrees(Math.atan2(y, x)) + 360) % 360
+    }
+
+    /** "120 km NE" from the center to a point. */
+    fun balloonWhere(lat: Double, lon: Double, fromLat: Double, fromLon: Double, format: (Double) -> String): String =
+        format(km(fromLat, fromLon, lat, lon)) + " " + compass(Math.round(bearing(fromLat, fromLon, lat, lon)).toInt())
 }
 
 /** Units follow the phone's region: °F, mph, inches and miles in the US; °C, km/h, mm and km elsewhere. */
@@ -240,6 +299,12 @@ class ConditionsFormat(val metric: Boolean) {
         val inches = mm / 25.4
         return if (inches < 0.01) "0 in" else String.format(Locale.US, "%.2f in", inches)
     }
+    /** Height above sea level: "2,510 m up" or "8,240 ft up". */
+    fun altitude(m: Double): String {
+        val v = if (metric) m else m * 3.28084
+        return "%,d %s up".format(Locale.US, Math.round(v), if (metric) "m" else "ft")
+    }
+
     fun distance(km: Double): String {
         val v = if (metric) km else km * 0.621371
         val unit = if (metric) "km" else "mi"

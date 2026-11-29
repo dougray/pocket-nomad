@@ -24,8 +24,8 @@ enum MeshFirmware: String, Codable, CaseIterable, Comparable, Sendable {
 
     var displayName: String {
         switch self {
-        case .meshtastic: "Meshtastic"
-        case .meshcore: "MeshCore"
+        case .meshtastic: RadioNaming.neutral ? "Mesh" : "Meshtastic"
+        case .meshcore: RadioNaming.neutral ? "Companion" : "MeshCore"
         }
     }
 
@@ -277,5 +277,48 @@ enum MeshText {
             used += n
         }
         return out
+    }
+}
+
+
+/// What the two radio types are called on screen. An App Store build can set
+/// NEUTRAL_RADIO_NAMES (Config/Shared.xcconfig) to use "Mesh radio" and "Companion radio"
+/// instead of the projects' names; everything else works the same.
+enum RadioNaming {
+    static let neutral: Bool = {
+        let v = Bundle.main.object(forInfoDictionaryKey: "PNNeutralRadioNames") as? String
+        return ["YES", "TRUE", "1"].contains((v ?? "").uppercased())
+    }()
+
+    /// `brand` normally, `neutralText` in a neutral build.
+    static func pick(_ brand: String, _ neutralText: String) -> String { neutral ? neutralText : brand }
+
+    /// A localized UI string, with the project names swapped out in a neutral build.
+    static func ui(_ english: String) -> String {
+        let text = String(localized: String.LocalizationValue(english))
+        return neutral ? scrub(text) : text
+    }
+
+    /// The same for a string with values in it (`Text(RadioNaming.text("… \\(n) …"))`).
+    static func text(_ value: String.LocalizationValue) -> String {
+        let t = String(localized: value)
+        return neutral ? scrub(t) : t
+    }
+
+    /// Already-built text, swapped only in a neutral build.
+    static func scrubIfNeutral(_ text: String) -> String { neutral ? scrub(text) : text }
+
+    /// Swaps the project names in free text (guides, messages) for the neutral ones.
+    static func scrub(_ text: String) -> String {
+        var t = text
+        // Whole words only: web addresses and file names (meshtastic.org, map.meshcore.io) stay.
+        for (a, b) in [("Meshtastic", "Mesh radio"), ("MeshCore", "Companion radio"),
+                       ("meshtastic", "mesh radio"), ("meshcore", "companion radio")] {
+            t = t.replacingOccurrences(of: #"(?<![\w/@.-])"# + a + #"(?![\w/@-]|\.\w)"#, with: b, options: .regularExpression)
+        }
+        for (a, b) in [("radio radios", "radios"), ("radio radio", "radio"), ("Radio radio", "Radio")] {
+            t = t.replacingOccurrences(of: a, with: b)
+        }
+        return t
     }
 }

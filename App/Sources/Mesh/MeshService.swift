@@ -1048,7 +1048,7 @@ final class MeshService {
         coreEnqueue(l, MeshCoreCommand.appStart(appName: "Pocket Nomad"), finishedBy: [5])
         coreEnqueue(l, MeshCoreCommand.deviceQuery(), finishedBy: [13]) { [weak self] frame in
             guard let self, case .deviceInfo(let info) = frame else { return }
-            if !info.version.isEmpty { l.radio.firmwareVersion = "MeshCore \(info.version)" }
+            if !info.version.isEmpty { l.radio.firmwareVersion = "\(MeshFirmware.meshcore.displayName) \(info.version)" }
             // Channel slots vary by board (1, 8 or 40); list the first eight.
             for i in 0 ..< UInt8(min(max(info.maxChannels, 1), 8)) {
                 self.coreEnqueue(l, MeshCoreCommand.getChannel(i), finishedBy: [18])
@@ -1282,7 +1282,7 @@ final class MeshService {
             (to, channel) = (MeshConstants.broadcastNum, i)
         case .direct(let n):
             guard let prefix = l.nodes[n]?.publicKeyPrefix else {
-                notice = "This contact has no MeshCore key yet. Wait until its radio is heard, then try again."
+                notice = RadioNaming.pick("This contact has no MeshCore key yet. Wait until its radio is heard, then try again.", "This contact has no key yet. Wait until its radio is heard, then try again.")
                 return false
             }
             frame = MeshCoreCommand.sendText(text, toKeyPrefix: prefix, date: now)
@@ -1608,8 +1608,8 @@ final class MeshService {
         demoRadios = true
         availability = .poweredOn
         let demo: [(MeshFirmware, String, UInt32, String, UInt32?, String, String)] = [
-            (.meshtastic, "Demo Meshtastic", 0xB001, "LongFast", 84, "Ana", "Signal check from the creek"),
-            (.meshcore, "Demo MeshCore", 0xB002, "Public", nil, "Ridge Repeater", "Repeater back up after the storm"),
+            (.meshtastic, "Demo \(MeshFirmware.meshtastic.displayName)", 0xB001, "LongFast", 84, "Ana", "Signal check from the creek"),
+            (.meshcore, "Demo \(MeshFirmware.meshcore.displayName)", 0xB002, "Public", nil, "Ridge Repeater", "Repeater back up after the storm"),
         ]
         for (firmware, name, num, channel, battery, sender, text) in demo {
             let l = link(firmware)

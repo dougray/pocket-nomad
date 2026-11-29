@@ -54,7 +54,7 @@ struct CoverageSettingsView: View {
                     Button("Delete all coverage data", role: .destructive) { confirmDelete = true }
                         .disabled(store.samples.isEmpty)
                 } header: { Text("Coverage scanner") } footer: {
-                    Text("While Pocket Nomad is open (or in drive mode) and connected to a radio, it notes where your phone was each time the radio hears another node, and how strong the signal was. With a Meshtastic and a MeshCore radio connected, both record at once and each point is tagged with its network. The map shows the radios heard where they say they are (Layers › Radios heard). Your recordings can also be drawn as hexagons along where you drove (Layers › Coverage hexagons › Where I drove), which is off unless you turn it on. It all stays on this phone.")
+                    Text(RadioNaming.ui("While Pocket Nomad is open (or in drive mode) and connected to a radio, it notes where your phone was each time the radio hears another node, and how strong the signal was. With a Meshtastic and a MeshCore radio connected, both record at once and each point is tagged with its network. The map shows the radios heard where they say they are (Layers › Radios heard). Your recordings can also be drawn as hexagons along where you drove (Layers › Coverage hexagons › Where I drove), which is off unless you turn it on. It all stays on this phone."))
                 }
 
                 hiddenSection
@@ -227,7 +227,7 @@ struct CoverageSettingsView: View {
                 .font(.footnote)
             }
         } header: { Text("Drive mode") } footer: {
-            Text("Keeps recording while the phone is locked or in another app, until you turn it off. The ping test sends a tiny test message every 300 m (at most every 45 s) and marks its map hexagon green if the radio you chose answered, yellow if another radio only repeated it, or red if nothing heard it (the best result in each hexagon wins). \(driveNetworks.count > 1 ? "With two radios, each pings on its own network, taking turns. " : "")\(driveNetworks.contains(.meshcore) ? "On MeshCore the ping is a trace to the repeater heard most recently (or one you pick), which repeaters answer on their own; a person's radio gets a short direct message instead. " : "")Uses battery and GPS: keep the phone on a charger.")
+            Text(RadioNaming.text("Keeps recording while the phone is locked or in another app, until you turn it off. The ping test sends a tiny test message every 300 m (at most every 45 s) and marks its map hexagon green if the radio you chose answered, yellow if another radio only repeated it, or red if nothing heard it (the best result in each hexagon wins). \(driveNetworks.count > 1 ? "With two radios, each pings on its own network, taking turns. " : "")\(driveNetworks.contains(.meshcore) ? "On MeshCore the ping is a trace to the repeater heard most recently (or one you pick), which repeaters answer on their own; a person's radio gets a short direct message instead. " : "")Uses battery and GPS: keep the phone on a charger."))
         }
     }
 

@@ -71,7 +71,7 @@
 		<true/>
 	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Pocket Nomad connects to your Meshtastic or MeshCore radios, and to ham radio KISS TNCs, over Bluetooth so you can send and receive messages without cell service.</string>
+	<string>Pocket Nomad connects to your LoRa mesh radios, and to ham radio KISS TNCs, over Bluetooth so you can send and receive messages without cell service.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Pocket Nomad uses the camera flash as an SOS and Morse signal light.</string>
 	<key>NSHumanReadableCopyright</key>
@@ -82,6 +82,8 @@
 	<string>Pocket Nomad shows where you are on the offline map and compass, can add your coordinates to an SOS message, and (if you turn it on) records where your radio hears others for the coverage map. In drive mode, which you turn on, this keeps working while the phone is locked. Your location never leaves the phone unless you send or export it.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Pocket Nomad listens to a ham radio's speaker through the headset input, only when you turn on Listen to radio audio, to decode packet radio (APRS). It never records or keeps sound and never transmits.</string>
+	<key>PNNeutralRadioNames</key>
+	<string>$(NEUTRAL_RADIO_NAMES)</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

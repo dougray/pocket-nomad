@@ -147,7 +147,7 @@ struct MeshStatusCard: View {
 
     private var subtitle: String {
         switch state {
-        case .idle: return "Tap to find your Meshtastic or MeshCore radio."
+        case .idle: return RadioNaming.ui("Tap to find your Meshtastic or MeshCore radio.")
         case .scanning: return "Keep the radio close and switched on."
         case .connecting: return "If iOS asks for a PIN, read it off the radio's screen."
         case .syncing: return "Downloading the node list and settings."

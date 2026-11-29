@@ -99,5 +99,30 @@ data class WeatherRadioStation(
     }
 }
 
+/** A weather balloon's radiosonde, from SondeHub's public tracker (amateur receivers upload what they hear). */
+data class Balloon(
+    val serial: String, val type: String, val latitude: Double, val longitude: Double,
+    /** Metres above sea level. */
+    val altitude: Double,
+    /** Metres per second, up positive. */
+    val verticalSpeed: Double,
+    val heardAtMillis: Long, val frequencyMHz: Double?, val landing: Landing? = null,
+) {
+    data class Landing(val latitude: Double, val longitude: Double, val timeMillis: Long)
+
+    /** Launched sondes rise at about 5 m/s and fall faster after the balloon bursts. */
+    val falling get() = verticalSpeed < -1
+    val onGround get() = altitude < 1500 && Math.abs(verticalSpeed) < 1
+
+    fun toJson(): JSONObject = JSONObject().put("serial", serial).put("type", type).put("lat", latitude).put("lon", longitude)
+        .put("alt", altitude).put("vv", verticalSpeed).put("t", heardAtMillis).put("mhz", frequencyMHz ?: JSONObject.NULL)
+        .put("land", landing?.let { JSONObject().put("lat", it.latitude).put("lon", it.longitude).put("t", it.timeMillis) } ?: JSONObject.NULL)
+    companion object {
+        fun fromJson(o: JSONObject) = Balloon(o.getString("serial"), o.getString("type"), o.getDouble("lat"), o.getDouble("lon"),
+            o.getDouble("alt"), o.getDouble("vv"), o.getLong("t"), if (o.isNull("mhz")) null else o.getDouble("mhz"),
+            if (o.isNull("land")) null else o.getJSONObject("land").let { Landing(it.getDouble("lat"), it.getDouble("lon"), it.getLong("t")) })
+    }
+}
+
 /** One download of one source, and when it was fetched. */
 data class Snapshot<T>(val fetchedAtMillis: Long, val value: T)

@@ -155,6 +155,14 @@ final class DriveAndKnownRadioTests: XCTestCase {
 }
 
 final class NoRadioWatchTests: XCTestCase {
+    /// The heartbeat says whether the phone was moving, so a drop can be told from walking away.
+    @MainActor func testHeartbeatMotionAndMemory() {
+        XCTAssertEqual(DriveMode.motion(meters: 20, seconds: 60), "stopped")
+        XCTAssertEqual(DriveMode.motion(meters: 1500, seconds: 60), "moving 90 km/h")
+        XCTAssertEqual(DriveMode.motion(meters: 5, seconds: 0), "stopped")
+        XCTAssertTrue(DriveMode.memoryLine.range(of: #"^memory \d+ MB$"#, options: .regularExpression) != nil, DriveMode.memoryLine)
+    }
+
     private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
 
     func testAlertsOnceAfterFiveMinutesWithNoRadio() {

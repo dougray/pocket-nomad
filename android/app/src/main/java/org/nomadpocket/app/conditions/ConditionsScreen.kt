@@ -9,6 +9,8 @@
 
 package org.nomadpocket.app.conditions
 
+import java.util.Locale
+
 import org.nomadpocket.i18n.tr
 
 import androidx.activity.compose.BackHandler
@@ -276,7 +278,34 @@ fun ConditionsScreen(onBack: () -> Unit) {
                 }
                 Muted(tr("Tune a radio that receives the weather band (most handhelds do) to one of the seven channels, 162.400 to 162.550 MHz. Strong signals reach about 40 miles; use a better antenna or higher ground for more."))
             }
-            Muted(tr("Sources: USGS (earthquakes), US National Weather Service (alerts), Open-Meteo (forecast, CC BY 4.0), NOAA Space Weather Prediction Center and NOAA Weather Radio. All free, no accounts. Alerts and the forecast are asked for your position rounded to about 7 miles; the rest download whole regions and are filtered on this phone."))
+            Header(tr("Weather balloons"))
+            Box2 {
+                val snap = s.balloons
+                val c = s.center
+                if (snap == null || c == null) {
+                    Muted(tr("Update with location on to see weather balloons near you."))
+                } else {
+                    val list = ConditionsParsers.nearestBalloons(snap.value, c.first, c.second)
+                    if (list.isEmpty()) Muted("None heard within ${fmt.distance(300.0)} in the past 6 hours. Weather offices launch them about 6 AM and 6 PM local time.")
+                    list.take(10).forEach { (b, _) ->
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("${b.type} ${b.serial}", fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                                Text(ConditionsParsers.balloonWhere(b.latitude, b.longitude, c.first, c.second, fmt::distance), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text(balloonState(b, fmt, now), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val land = b.landing
+                            if (land != null && !b.onGround) {
+                                val place = ConditionsParsers.balloonWhere(land.latitude, land.longitude, c.first, c.second, fmt::distance)
+                                val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(land.timeMillis))
+                                Text(if (land.timeMillis < now) "Probably landed $place from you, about $time" else "Predicted to land $place from you, $time", fontSize = 12.sp)
+                            }
+                        }
+                    }
+                    Muted("Radiosondes hung under weather balloons, tracked by volunteers' receivers on SondeHub. Updated ${ConditionsParsers.age(snap.fetchedAtMillis, now)}. A landed sonde can be found and is safe to pick up; it's fine to keep or return.")
+                }
+            }
+            Muted(tr("Sources: USGS (earthquakes), US National Weather Service (alerts), Open-Meteo (forecast, CC BY 4.0), NOAA Space Weather Prediction Center, NOAA Weather Radio and SondeHub (weather balloons). All free, no accounts. Alerts, the forecast and weather balloons are asked for your position rounded to about 7 miles; the rest download whole regions and are filtered on this phone."))
             androidx.compose.foundation.layout.Spacer(Modifier.height(24.dp))
         }
     }
@@ -307,4 +336,15 @@ private fun AlertRow(a: WeatherAlert, expired: Boolean) {
             Muted(a.sender)
         }
     }
+}
+
+private fun balloonState(b: Balloon, fmt: ConditionsFormat, now: Long): String {
+    val parts = mutableListOf(ConditionsParsers.age(b.heardAtMillis, now))
+    if (b.onGround) parts.add("on the ground")
+    else {
+        val last = if (now - b.heardAtMillis > 3_600_000) "last heard at " else ""
+        parts.add(last + fmt.altitude(b.altitude) + if (b.falling) ", falling" else if (b.verticalSpeed > 1) ", rising" else "")
+    }
+    b.frequencyMHz?.let { parts.add("%.3f MHz".format(Locale.US, it)) }
+    return parts.joinToString(" · ")
 }

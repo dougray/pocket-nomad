@@ -24,5 +24,10 @@ struct ConditionsFormat: Sendable {
         let unit = metric ? "km" : "mi"
         return v < 10 ? String(format: "%.1f %@", v, unit) : "\(Int(v.rounded())) \(unit)"
     }
+    /// Height above sea level: "2,510 m up" or "8,240 ft up".
+    func altitude(_ m: Double) -> String {
+        let v = metric ? m : m * 3.28084
+        return "\(Int(v.rounded()).formatted()) \(metric ? "m" : "ft") up"
+    }
     func radius(_ km: Int) -> String { metric ? "\(km) km" : "\(Int((Double(km) * 0.621371).rounded())) mi" }
 }

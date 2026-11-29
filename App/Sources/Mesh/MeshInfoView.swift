@@ -17,7 +17,8 @@ struct MeshInfoView: View {
                         "Look for a LoRa board for the 915 MHz band if you are in the US. Common ones are made by Heltec, RAK Wireless (WisBlock), LilyGO (T-Beam, T-Echo) and Seeed (SenseCAP T1000-E). Most cost about $20 to $80. Get one with a battery or battery holder, and an antenna that is always attached. Never power a radio on without its antenna, which can damage it. Everyone you want to reach needs a radio too.")
 
                 section("Set it up first", symbol: "gearshape.2",
-                        "Before using it here, set the radio up once. Meshtastic: install the official Meshtastic app, connect, and set the LoRa region to US (915 MHz); a radio with no region will not transmit. MeshCore: flash the Companion (Bluetooth) firmware with the MeshCore web flasher and pick your area's radio settings in the MeshCore app. Keep the default public channel to reach people nearby, or make a private one and share it with your group. Then come back here and tap Find a radio.")
+                        RadioNaming.pick("Before using it here, set the radio up once. Meshtastic: install the official Meshtastic app, connect, and set the LoRa region to US (915 MHz); a radio with no region will not transmit. MeshCore: flash the Companion (Bluetooth) firmware with the MeshCore web flasher and pick your area's radio settings in the MeshCore app. Keep the default public channel to reach people nearby, or make a private one and share it with your group. Then come back here and tap Find a radio.",
+                                         "Before using it here, set the radio up once with the setup app or web page from its firmware's makers: set the LoRa region for where you are (in the US, 915 MHz), since a radio with no region will not transmit. A companion radio needs its Companion (Bluetooth) firmware. Keep the default public channel to reach people nearby, or make a private one and share it with your group. Then come back here and tap Find a radio."))
 
                 section("How far does it reach?", symbol: "ruler",
                         "Expect about 1 to 3 miles between handheld radios in towns or woods, and 5 to 10 miles or more with a clear line of sight, such as from a hilltop. Hills, buildings and bodies block the signal: hold the radio high, away from your body, or put it on a pack strap. Each extra radio in between extends the range.")
@@ -39,7 +40,7 @@ struct MeshInfoView: View {
             Label(LocalizedStringKey(title), systemImage: symbol)
                 .font(.title3.weight(.bold))
                 .foregroundStyle(Theme.accent)
-            Text(text)
+            Text(RadioNaming.ui(text))
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
         }

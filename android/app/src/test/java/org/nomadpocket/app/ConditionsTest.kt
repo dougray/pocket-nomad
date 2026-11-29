@@ -6,6 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import org.nomadpocket.app.conditions.Balloon
 import org.nomadpocket.app.conditions.ConditionsFormat
 import org.nomadpocket.app.conditions.ConditionsParsers as P
 import org.nomadpocket.app.conditions.SpaceWeather
@@ -163,4 +164,31 @@ class ConditionsTest {
         assertEquals("20 mi", us.distance(32.1869)); assertEquals("5.0 mi", us.distance(8.0467))
         assertEquals("4.3 km", m.distance(4.25)); assertEquals("311 mi", us.radius(500))
     }
+
+    /** Weather balloons from SondeHub (real responses, receiver callsigns and positions removed); same as the iOS tests. */
+    @Test fun balloonsParseWithLandings() {
+        val list = P.parseSondes(fx("sondehub-sondes.json"))
+        assertEquals(setOf("Y2222123", "Y2222045", "Y2134037"), list.map { it.serial }.toSet())
+        val b = list.first { it.serial == "Y2222123" }
+        assertEquals("RS41-NG", b.type)
+        assertEquals(2510.5, b.altitude, 0.1)
+        assertTrue(b.falling)
+        assertFalse(b.onGround)
+        assertEquals(401.0005, b.frequencyMHz!!, 0.0001)
+        assertEquals(P.isoMillis("2026-11-29T14:03:11Z")!! + 5, b.heardAtMillis)
+
+        val landings = P.parseLandings(fx("sondehub-predictions.json"))
+        assertEquals(3, landings.size)
+        val land = landings.getValue("Y2222123")
+        assertEquals(34.79834, land.latitude, 0.0001)
+        assertEquals(-95.70386, land.longitude, 0.0001)
+        assertEquals(1_795_961_485_000L, land.timeMillis)
+
+        val near = P.nearestBalloons(list, 30.27, -97.74)
+        assertEquals("the one in east Texas is nearest Austin", "Y2134037", near.first().first.serial)
+        assertEquals("111 km N", P.balloonWhere(31.27, -97.74, 30.27, -97.74) { "${Math.round(it)} km" })
+        assertEquals(b, Balloon.fromJson(b.toJson()))
+        assertEquals(emptyList<Balloon>(), P.parseSondes("{}"))
+    }
+
 }

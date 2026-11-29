@@ -155,7 +155,7 @@ class LinkStateTest {
         clock += 60_000
         fix = Fix(12.27, -30.74, 5.0, clock)
         d.tick()
-        assertTrue(log.last(), log.last().startsWith("still running") && log.last().endsWith("brief drop ×3"))
+        assertTrue(log.last(), log.last().startsWith("still running") && log.last().contains("brief drop ×3 · memory "))
     }
 
     @Test fun aRealDropIsShownAndLoggedWithWhy() {

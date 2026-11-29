@@ -149,7 +149,7 @@ private struct MeshCoreRadioForm: View {
                 if let p = MeshCoreRadioPreset.official.first(where: { $0.title == title }) { fill(p.params) }
             }
         } header: { Text("Choose") } footer: {
-            Text("Presets are the MeshCore community's suggestions per region. USA and Canada: 910.525 MHz, SF7, BW 62.5, CR5.")
+            Text(RadioNaming.ui("Presets are the MeshCore community's suggestions per region. USA and Canada: 910.525 MHz, SF7, BW 62.5, CR5."))
         }
 
         Section {

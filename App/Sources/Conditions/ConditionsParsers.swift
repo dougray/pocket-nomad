@@ -286,4 +286,50 @@ enum ConditionsParsers {
         if s < 86_400 { return "\(Int(s / 3600)) h ago" }
         return "\(Int(s / 86_400)) d ago"
     }
+
+    // MARK: SondeHub weather balloons
+
+    /// `GET /sondes?lat&lon&distance&last`: the latest frame of each radiosonde, keyed by serial.
+    /// Who heard it (receiver callsigns and positions) is not kept.
+    static func parseSondes(_ data: Data) throws -> [Balloon] {
+        guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw Failure(message: "Not a sonde list") }
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        return obj.compactMap { serial, value in
+            guard let f = value as? [String: Any],
+                  let lat = (f["lat"] as? NSNumber)?.doubleValue, let lon = (f["lon"] as? NSNumber)?.doubleValue,
+                  let alt = (f["alt"] as? NSNumber)?.doubleValue,
+                  let when = (f["datetime"] as? String).flatMap({ iso.date(from: $0) ?? plain.date(from: $0) }) else { return nil }
+            let type = (f["subtype"] as? String) ?? (f["type"] as? String) ?? "Radiosonde"
+            return Balloon(serial: serial, type: type, latitude: lat, longitude: lon, altitude: alt,
+                           verticalSpeed: (f["vel_v"] as? NSNumber)?.doubleValue ?? 0, heardAt: when,
+                           frequencyMHz: (f["frequency"] as? NSNumber)?.doubleValue, landing: nil)
+        }
+    }
+
+    /// `GET /predictions?vehicles=…`: each flight's predicted path; the landing is its last point.
+    static func parseLandings(_ data: Data) throws -> [String: Balloon.Landing] {
+        guard let list = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { throw Failure(message: "Not a prediction list") }
+        var out: [String: Balloon.Landing] = [:]
+        for p in list {
+            guard let vehicle = p["vehicle"] as? String, let text = p["data"] as? String,
+                  let path = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [[String: Any]],
+                  let last = path.last, let lat = (last["lat"] as? NSNumber)?.doubleValue,
+                  let lon = (last["lon"] as? NSNumber)?.doubleValue, let t = (last["time"] as? NSNumber)?.doubleValue else { continue }
+            out[vehicle] = Balloon.Landing(latitude: lat, longitude: lon, time: Date(timeIntervalSince1970: t))
+        }
+        return out
+    }
+
+    /// Nearest first, with distance in km from (latitude, longitude).
+    static func nearestBalloons(_ list: [Balloon], latitude: Double, longitude: Double) -> [(Balloon, Double)] {
+        list.map { ($0, HamGeo.distanceKm((latitude, longitude), ($0.latitude, $0.longitude))) }.sorted { $0.1 < $1.1 }
+    }
+
+    /// "120 km NE" from (latitude, longitude) to a point.
+    static func balloonWhere(_ lat: Double, _ lon: Double, from c: (Double, Double), format: (Double) -> String) -> String {
+        format(HamGeo.distanceKm(c, (lat, lon))) + " " + compass(Int(HamGeo.bearing(c, (lat, lon)).rounded()))
+    }
+
 }

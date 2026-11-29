@@ -185,10 +185,10 @@ final class MeshBLETransport: NSObject, MeshTransport {
         let p = link.peripheral
         if link.toRadio != nil, link.fromRadio != nil {
             links[id]?.readyAnnounced = true
-            emit(.ready(id: id, name: p.name ?? "Meshtastic radio", firmware: .meshtastic))
+            emit(.ready(id: id, name: p.name ?? "\(MeshFirmware.meshtastic.displayName) radio", firmware: .meshtastic))
         } else if link.meshCoreRX != nil, link.meshCoreTX?.isNotifying == true {
             links[id]?.readyAnnounced = true
-            emit(.ready(id: id, name: p.name ?? "MeshCore radio", firmware: .meshcore))
+            emit(.ready(id: id, name: p.name ?? "\(MeshFirmware.meshcore.displayName) radio", firmware: .meshcore))
         }
     }
 
@@ -347,7 +347,7 @@ extension MeshBLETransport: @preconcurrency CBPeripheralDelegate {
         }
         guard let service = peripheral.services?.first(where: { $0.uuid == MeshBLEUUID.service }) else {
             emit(.connectFailed(id: peripheral.identifier,
-                                reason: error?.localizedDescription ?? "This device is not a Meshtastic or MeshCore radio."))
+                                reason: error?.localizedDescription ?? RadioNaming.ui("This device is not a Meshtastic or MeshCore radio.")))
             return
         }
         peripheral.discoverCharacteristics(
@@ -373,7 +373,7 @@ extension MeshBLETransport: @preconcurrency CBPeripheralDelegate {
                 }
             }
             if links[id]?.meshCoreRX == nil || links[id]?.meshCoreTX == nil {
-                emit(.connectFailed(id: id, reason: "This MeshCore radio is missing its companion service. Flash the Companion (Bluetooth) firmware."))
+                emit(.connectFailed(id: id, reason: RadioNaming.scrub("This MeshCore radio is missing its companion service. Flash the Companion (Bluetooth) firmware.")))
             }
             return
         }
@@ -394,7 +394,7 @@ extension MeshBLETransport: @preconcurrency CBPeripheralDelegate {
             }
         }
         guard links[id]?.toRadio != nil, links[id]?.fromRadio != nil else {
-            emit(.connectFailed(id: id, reason: "This radio's firmware is too old or not Meshtastic."))
+            emit(.connectFailed(id: id, reason: RadioNaming.ui("This radio's firmware is too old or not Meshtastic.")))
             return
         }
         if links[id]?.fromNum == nil { announceReadyIfPossible(id) }

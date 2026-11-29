@@ -1,0 +1,47 @@
+{
+ "Y2222123": {
+  "manufacturer": "Vaisala",
+  "type": "RS41",
+  "serial": "Y2222123",
+  "subtype": "RS41-NG",
+  "frame": 7669,
+  "lat": 34.87464,
+  "lon": -95.75368,
+  "alt": 2510.51546,
+  "vel_v": -5.60561,
+  "vel_h": 15.92322,
+  "heading": 135.23324,
+  "frequency": 401.0005,
+  "datetime": "2026-11-29T14:03:11.005000Z"
+ },
+ "Y2222045": {
+  "manufacturer": "Vaisala",
+  "type": "RS41",
+  "serial": "Y2222045",
+  "subtype": "RS41-NG",
+  "frame": 7398,
+  "lat": 35.38665,
+  "lon": -95.70038,
+  "alt": 32141.43874,
+  "vel_v": -1.55759,
+  "vel_h": 64.1387,
+  "heading": 83.41992,
+  "frequency": 404.199775,
+  "datetime": "2026-11-29T00:52:02.003000Z"
+ },
+ "Y2134037": {
+  "manufacturer": "Vaisala",
+  "type": "RS41",
+  "serial": "Y2134037",
+  "subtype": "RS41-NG",
+  "frame": 8910,
+  "lat": 32.9199,
+  "lon": -94.96687,
+  "alt": 227.8349,
+  "vel_v": -8.33461,
+  "vel_h": 11.00898,
+  "heading": 114.283,
+  "frequency": 404.8,
+  "datetime": "2026-11-29T13:01:09.000Z"
+ }
+}
