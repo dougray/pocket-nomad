@@ -36,6 +36,8 @@ object MeshPort {
     const val ROUTING: Long = 5
     /** ADMIN_APP: settings reads and writes (portnums.proto). */
     const val ADMIN: Long = 6
+    /** TELEMETRY_APP: battery, voltage, channel use and uptime a radio announces about itself. */
+    const val TELEMETRY: Long = 67
     /** PRIVATE_APP: free for apps; the drive-test ping uses it. */
     const val PRIVATE_APP: Long = 256
 }
@@ -316,11 +318,20 @@ data class MeshPBPosition(
 
 // MARK: - DeviceMetrics (battery_level 1, voltage 2 float)
 
-data class MeshPBDeviceMetrics(val batteryLevel: Long? = null, val voltage: Float? = null) {
+data class MeshPBDeviceMetrics(
+    val batteryLevel: Long? = null,
+    val voltage: Float? = null,
+    val channelUtilization: Float? = null,
+    val airUtilTx: Float? = null,
+    val uptimeSeconds: Long? = null,
+) {
     fun encode(): ByteArray {
         val w = MeshProtoWriter()
         batteryLevel?.let { w.writeUInt32(1, it) }
         voltage?.let { w.writeFloat(2, it) }
+        channelUtilization?.let { w.writeFloat(3, it) }
+        airUtilTx?.let { w.writeFloat(4, it) }
+        uptimeSeconds?.let { w.writeUInt32(5, it) }
         return w.data
     }
 
@@ -331,10 +342,31 @@ data class MeshPBDeviceMetrics(val batteryLevel: Long? = null, val voltage: Floa
                 m = when (f.number) {
                     1 -> m.copy(batteryLevel = f.uint32)
                     2 -> m.copy(voltage = f.float)
+                    3 -> m.copy(channelUtilization = f.float)
+                    4 -> m.copy(airUtilTx = f.float)
+                    5 -> m.copy(uptimeSeconds = f.uint32)
                     else -> m
                 }
             }
             return m
+        }
+    }
+}
+
+// MARK: - Telemetry (time 1 fixed32, device_metrics 2; the other variants are ignored)
+
+data class MeshPBTelemetry(val time: Long = 0, val deviceMetrics: MeshPBDeviceMetrics? = null) {
+    companion object {
+        fun decode(data: ByteArray): MeshPBTelemetry {
+            var t = MeshPBTelemetry()
+            MeshProtoReader.forEachField(data) { f ->
+                t = when (f.number) {
+                    1 -> t.copy(time = f.uint32)
+                    2 -> t.copy(deviceMetrics = MeshPBDeviceMetrics.decode(f.bytes))
+                    else -> t
+                }
+            }
+            return t
         }
     }
 }

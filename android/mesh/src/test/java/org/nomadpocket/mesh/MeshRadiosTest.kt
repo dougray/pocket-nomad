@@ -394,7 +394,7 @@ class MeshRadiosTest {
     @Test fun driveModePingsEachRadioStaggeredAndTagsEachResult() {
         val r = both()
         val c = coverage(r)
-        val d = DriveMode({ r.inUse }, c, h.prefs, h.scope, now = { clock })
+        val d = DriveMode({ r.inUse }, c, h.prefs, h.scope, now = { clock }).apply { pinging = true }
         d.setTarget(Firmware.MESHCORE, shared) // MeshCore pings need a target: Ana
         d.start()
         d.tick()
@@ -429,7 +429,7 @@ class MeshRadiosTest {
     @Test fun driveModeNamesTheRadioANoteIsAbout() {
         val r = both()
         val c = coverage(r)
-        val d = DriveMode({ r.inUse }, c, h.prefs, h.scope, now = { clock })
+        val d = DriveMode({ r.inUse }, c, h.prefs, h.scope, now = { clock }).apply { pinging = true }
         fix = Fix(10.2, -20.4, 5.0, clock)
         d.start()
         d.tick()
@@ -443,7 +443,7 @@ class MeshRadiosTest {
     @Test fun driveModePingsTheRepeaterHeardWithoutAChoice() {
         val r = both()
         val c = coverage(r)
-        val d = DriveMode({ r.inUse }, c, h.prefs, h.scope, now = { clock })
+        val d = DriveMode({ r.inUse }, c, h.prefs, h.scope, now = { clock }).apply { pinging = true }
         fix = Fix(10.2, -20.4, 5.0, clock)
         mc.emit(MeshTransportEvent.Frame(CoreFrames.rxLog(5f, CoreFrames.packet(1, 5, listOf(listOf(0xC7)), listOf(1)))))
         d.start()

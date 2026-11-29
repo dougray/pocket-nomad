@@ -111,6 +111,8 @@ final class DriveMode {
     private var samplesAtHeartbeat = 0
     private var briefDropsAtHeartbeat: [MeshFirmware: Int] = [:]
     private var noRadio = NoRadioWatch()
+    /// One radio missing while the other is connected (the whole-drive alert covers none at all).
+    private var missing: [MeshFirmware: NoRadioWatch] = [:]
     /// Shows the "not recording radios" alert; tests replace it.
     @ObservationIgnored var notify: @MainActor (_ title: String, _ body: String) -> Void = DriveMode.postNotification
 
@@ -132,7 +134,8 @@ final class DriveMode {
         self.coverage = coverage
         self.defaults = defaults
         self.now = now
-        pinging = defaults.object(forKey: Keys.pinging) as? Bool ?? true
+        // Off unless turned on: drives map by listening, and steady pings use airtime the mapping needs.
+        pinging = defaults.object(forKey: Keys.pinging) as? Bool ?? false
         keepScreenOn = defaults.object(forKey: Keys.screen) as? Bool ?? true
         for f in MeshFirmware.allCases {
             let t = defaults.integer(forKey: Keys.target(f))
@@ -186,6 +189,7 @@ final class DriveMode {
         samplesAtHeartbeat = coverage.samples.count
         briefDropsAtHeartbeat = Dictionary(uniqueKeysWithValues: mesh.links.map { ($0.firmware, $0.briefDrops) })
         noRadio = NoRadioWatch()
+        missing = [:]
         coverage.recording = true
         log?.watchApp { [weak self] in self?.active == true }
         LocationService.shared.beginBackground()
@@ -313,6 +317,26 @@ final class DriveMode {
         case nil:
             break
         }
+        // A second radio that dropped (flat, switched off, out of Bluetooth range) while the other
+        // keeps working: on 24 Nov the MeshCore radio was gone for 6 h 40 min and nothing said so.
+        var still: [MeshFirmware: NoRadioWatch] = [:]
+        for l in expected {
+            var w = missing[l.firmware] ?? NoRadioWatch()
+            let event = w.update(expected: connected ? 1 : 0, connected: l.connection.isConnected, now: now())
+            still[l.firmware] = w
+            let name = l.firmware.displayName
+            switch event {
+            case .alert?:
+                log?.note("alert: \(name) radio not connected for 5 minutes, so this drive isn't recording it")
+                notify("\(name) radio isn't connected",
+                       "Drive mode hasn't heard from your \(name) radio for 5 minutes. Check that it's on, charged and near the phone.")
+            case .back?:
+                log?.note("\(name) radio connected again, recording it")
+            case nil:
+                break
+            }
+        }
+        missing = still
     }
 
     private static func postNotification(title: String, body: String) {
@@ -321,7 +345,7 @@ final class DriveMode {
         content.body = body
         content.sound = .default
         UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: "drive.noRadio", content: content, trigger: nil))
+            UNNotificationRequest(identifier: "drive." + title, content: content, trigger: nil))
     }
 
     // MARK: Drive log

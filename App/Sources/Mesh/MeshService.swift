@@ -917,9 +917,17 @@ final class MeshService {
             }
             if info.snr != 0 { n.snr = info.snr }
             if let h = info.hopsAway { n.hopsAway = h }
-            if let b = info.deviceMetrics?.batteryLevel { n.batteryLevel = b }
+            if let m = info.deviceMetrics { applyMetrics(m, to: &n) }
         }
         scheduleSave()
+    }
+
+    private func applyMetrics(_ m: MeshPBDeviceMetrics, to n: inout MeshNode) {
+        if let b = m.batteryLevel { n.batteryLevel = b }
+        if let v = m.voltage, v > 0 { n.voltage = v }
+        if let c = m.channelUtilization { n.channelUtilization = c }
+        if let a = m.airUtilTx { n.airUtilTx = a }
+        if let u = m.uptimeSeconds { n.uptimeSeconds = u }
     }
 
     private func apply(_ u: MeshPBUser, to n: inout MeshNode) {
@@ -962,6 +970,11 @@ final class MeshService {
         case .nodeInfo?:
             if let user = try? MeshPBUser.decode(data.payload), p.from != 0 {
                 l.update(p.from) { apply(user, to: &$0) }
+            }
+        case .telemetry?:
+            if let t = try? MeshPBTelemetry.decode(data.payload), let m = t.deviceMetrics, p.from != 0 {
+                l.update(p.from) { applyMetrics(m, to: &$0) }
+                NodeHealth.shared.record(node: p.from, battery: m.batteryLevel.map { Int($0) }, voltage: m.voltage)
             }
         case .routing?:
             handleRouting(p, data, on: l)
@@ -1652,6 +1665,7 @@ final class MeshService {
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
             self?.saveNow()
+            if let nodes = self?.sortedNodes { NodeHealth.shared.checkAlerts(nodes: nodes) }
         }
     }
 

@@ -51,7 +51,7 @@ class LinkStateTest {
 
     private fun drive(mesh: MeshService): Pair<DriveMode, CoverageStore> {
         val coverage = CoverageStore(h.prefs, File(h.dir, "c.json"), h.scope, location = { fix }, now = { clock })
-        return DriveMode({ listOf(mesh.firmware to mesh) }, coverage, h.prefs, h.scope, now = { clock }, log = { log.add(it) }) to coverage
+        return DriveMode({ listOf(mesh.firmware to mesh) }, coverage, h.prefs, h.scope, now = { clock }, log = { log.add(it) }).apply { pinging = true } to coverage
     }
 
     @Test fun aRadioUnseenForTwoMinutesIsNotNearbyAndComesBackByItself() {

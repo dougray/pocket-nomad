@@ -12,6 +12,8 @@ struct MeshNodeListView: View {
     @State private var mesh = MeshService.shared
     @State private var blocking: MeshNode?
     @State private var hidden = HiddenRadioStore.shared
+    @State private var healthNode: MeshNode?
+    @State private var health = NodeHealth.shared
 
     var body: some View {
         let nodes = mesh.sortedNodes
@@ -23,6 +25,7 @@ struct MeshNodeListView: View {
                                  ? "Your radio has not heard anyone. Radios announce themselves every few hours, so leave it on, get higher up, or ask a friend to send a message."
                                  : "Connect your radio to see who is around.")
                 }
+                WatchedNodesSection(nodes: nodes) { healthNode = $0 }
                 let labelled = mesh.networksInUse.count > 1
                 ForEach(nodes, id: \.listID) { node in
                     Button { onMessage(node) } label: { MeshNodeRow(node: node, showNetwork: labelled) }
@@ -33,6 +36,8 @@ struct MeshNodeListView: View {
                             } else {
                                 Button("Mine: Hide From Map", systemImage: "eye.slash") { hidden.hide(HiddenRadio(node)) }
                             }
+                            if node.firmware == .meshtastic { Button("Power and Health", systemImage: "battery.75") { healthNode = node } }
+                            Button(health.isWatched(node.num) ? "Stop Watching" : "Watch This Radio", systemImage: "eye") { health.setWatched(node.num, !health.isWatched(node.num)) }
                             Button("Block This Radio", systemImage: "hand.raised", role: .destructive) { blocking = node }
                         }
                 }
@@ -57,6 +62,7 @@ struct MeshNodeListView: View {
         }
         .navigationTitle("Nodes")
         .meshBlockConfirmation($blocking)
+        .sheet(item: $healthNode) { NodeHealthView(node: $0) }
     }
 }
 
@@ -105,7 +111,7 @@ struct MeshNodeRow: View {
                         Label(h == 0 ? "Direct" : "\(h) hop\(h == 1 ? "" : "s")", systemImage: "point.3.connected.trianglepath.dotted")
                     }
                     if let b = node.batteryLevel {
-                        Label(b > 100 ? "Plugged in" : "\(b)%", systemImage: b > 100 ? "powerplug.fill" : "battery.50")
+                        Label(b > 100 ? "Plugged in" : "\(b)%" + (node.voltage.map { String(format: " · %.2f V", $0) } ?? ""), systemImage: b > 100 ? "powerplug.fill" : "battery.50")
                     }
                 }
                 .font(.subheadline)

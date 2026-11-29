@@ -132,6 +132,11 @@ data class MeshNode(
     val longitude: Double? = null,
     val altitude: Int? = null,
     val batteryLevel: Long? = null,
+    /** Battery voltage, channel use and transmit airtime (percent) and uptime from the radio's own telemetry. */
+    val voltage: Float? = null,
+    val channelUtilization: Float? = null,
+    val airUtilTx: Float? = null,
+    val uptimeSeconds: Long? = null,
     val hasPublicKey: Boolean = false,
     /** MeshCore: first 6 bytes of the contact's public key, used to address direct messages. */
     val publicKeyPrefix: Bytes? = null,

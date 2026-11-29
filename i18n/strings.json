@@ -1,4 +1,100 @@
 {
+ "Watching": {
+  "es": "Vigilando",
+  "fr": "Surveillés"
+ },
+ "Power and health": {
+  "es": "Energía y estado",
+  "fr": "Énergie et état"
+ },
+ "Power and Health": {
+  "es": "Energía y estado",
+  "fr": "Énergie et état"
+ },
+ "Stop watching": {
+  "es": "Dejar de vigilar",
+  "fr": "Arrêter la surveillance"
+ },
+ "Stop Watching": {
+  "es": "Dejar de vigilar",
+  "fr": "Arrêter la surveillance"
+ },
+ "Watch this radio": {
+  "es": "Vigilar esta radio",
+  "fr": "Surveiller cette radio"
+ },
+ "Watch This Radio": {
+  "es": "Vigilar esta radio",
+  "fr": "Surveiller cette radio"
+ },
+ "Up for": {
+  "es": "Encendida desde hace",
+  "fr": "En marche depuis"
+ },
+ "Channel busy": {
+  "es": "Canal ocupado",
+  "fr": "Canal occupé"
+ },
+ "Transmitting": {
+  "es": "Transmitiendo",
+  "fr": "Émission"
+ },
+ "Battery over time": {
+  "es": "Batería con el tiempo",
+  "fr": "Batterie dans le temps"
+ },
+ "Voltage over time": {
+  "es": "Voltaje con el tiempo",
+  "fr": "Tension dans le temps"
+ },
+ "Lowest seen": {
+  "es": "Mínimo visto",
+  "fr": "Minimum constaté"
+ },
+ "Last 6 hours": {
+  "es": "Últimas 6 horas",
+  "fr": "6 dernières heures"
+ },
+ "No change": {
+  "es": "Sin cambio",
+  "fr": "Aucun changement"
+ },
+ "Up": {
+  "es": "Sube",
+  "fr": "Hausse"
+ },
+ "Down": {
+  "es": "Baja",
+  "fr": "Baisse"
+ },
+ "Quiet after": {
+  "es": "Silenciosa tras",
+  "fr": "Silencieuse après"
+ },
+ "Low battery at": {
+  "es": "Batería baja al",
+  "fr": "Batterie faible à"
+ },
+ "Forget this history": {
+  "es": "Olvidar este historial",
+  "fr": "Oublier cet historique"
+ },
+ "Not heard yet": {
+  "es": "Aún sin escuchar",
+  "fr": "Pas encore entendue"
+ },
+ "Working": {
+  "es": "Funcionando",
+  "fr": "En marche"
+ },
+ "No battery history yet. A radio announces its battery about every 30 minutes; keep your phone connected and it fills in.": {
+  "es": "Aún no hay historial de batería. Una radio anuncia su batería cada 30 minutos más o menos; mantén el teléfono conectado y se irá llenando.",
+  "fr": "Pas encore d'historique de batterie. Une radio annonce sa batterie toutes les 30 minutes environ ; gardez le téléphone connecté et il se remplira."
+ },
+ "A watched radio shows at the top of the Nodes list and says when it has gone quiet or run low. A solar radio should climb by day and fall at night; if each night dips lower than the last, it needs more panel or battery.": {
+  "es": "Una radio vigilada aparece arriba en la lista de nodos y avisa cuando se queda en silencio o con poca batería. Una radio solar debe subir de día y bajar de noche; si cada noche baja más que la anterior, necesita más panel o batería.",
+  "fr": "Une radio surveillée apparaît en haut de la liste des nœuds et signale quand elle devient silencieuse ou faible. Une radio solaire doit monter le jour et descendre la nuit ; si chaque nuit descend plus bas que la précédente, il lui faut plus de panneau ou de batterie."
+ },
  "Radio audio": {
   "es": "Audio de la radio",
   "fr": "Audio de la radio"

@@ -72,6 +72,13 @@ object Mesh {
         if (isInitialized) return
         val app = context.applicationContext
         appContext = app
+        NodeHealth.init(app)
+        kotlinx.coroutines.MainScope().launch {
+            while (true) {
+                kotlinx.coroutines.delay(60_000)
+                if (isInitialized) NodeHealth.current.checkAlerts(radios.sortedNodes.map { it.second }) { id, t, b -> NodeHealth.notify(app, id, t, b) }
+            }
+        }
         val scope = MainScope()
         this.scope = scope
         val prefs = SharedMeshPrefs(app.getSharedPreferences("mesh", Context.MODE_PRIVATE))

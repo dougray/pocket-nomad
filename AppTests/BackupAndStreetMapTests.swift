@@ -164,6 +164,7 @@ final class BackupAndStreetMapTests: XCTestCase {
 
     func testRestoreFillsOnlyMissingPingTargets() {
         let drive = DriveMode(coverage: store(), defaults: defaults)
+        drive.pinging = true
         drive.setTarget(0x1234, for: .meshtastic)
         drive.restore(.init(pinging: false, keepScreenOn: nil, targets: ["meshtastic": 0x9999, "meshcore": 0xBEEF, "other": 1]),
                       switches: false)

@@ -30,6 +30,8 @@ enum MeshPort: UInt32, Sendable {
     case routing = 5
     /// ADMIN_APP: AdminMessage payloads (settings reads and writes).
     case admin = 6
+    /// TELEMETRY_APP: battery, voltage, channel use and uptime a radio announces about itself.
+    case telemetry = 67
 }
 
 /// Routing.Error values we name; anything else is shown by number.
@@ -278,16 +280,23 @@ struct MeshPBPosition: Equatable, Sendable {
     }
 }
 
-// MARK: - DeviceMetrics (battery_level 1, voltage 2 float)
+// MARK: - DeviceMetrics (battery_level 1, voltage 2 float, channel_utilization 3 float,
+// air_util_tx 4 float, uptime_seconds 5)
 
 struct MeshPBDeviceMetrics: Equatable, Sendable {
     var batteryLevel: UInt32?
     var voltage: Float?
+    var channelUtilization: Float?
+    var airUtilTx: Float?
+    var uptimeSeconds: UInt32?
 
     func encode() -> Data {
         var w = MeshProtoWriter()
         if let batteryLevel { w.writeUInt32(1, batteryLevel) }
         if let voltage { w.writeFloat(2, voltage) }
+        if let channelUtilization { w.writeFloat(3, channelUtilization) }
+        if let airUtilTx { w.writeFloat(4, airUtilTx) }
+        if let uptimeSeconds { w.writeUInt32(5, uptimeSeconds) }
         return w.data
     }
 
@@ -297,10 +306,32 @@ struct MeshPBDeviceMetrics: Equatable, Sendable {
             switch f.number {
             case 1: m.batteryLevel = f.uint32
             case 2: m.voltage = f.float
+            case 3: m.channelUtilization = f.float
+            case 4: m.airUtilTx = f.float
+            case 5: m.uptimeSeconds = f.uint32
             default: break
             }
         }
         return m
+    }
+}
+
+// MARK: - Telemetry (time 1 fixed32, device_metrics 2; the other variants are ignored)
+
+struct MeshPBTelemetry: Equatable, Sendable {
+    var time: UInt32 = 0
+    var deviceMetrics: MeshPBDeviceMetrics?
+
+    static func decode(_ data: Data) throws -> MeshPBTelemetry {
+        var t = MeshPBTelemetry()
+        try MeshProtoReader.forEachField(in: data) { f in
+            switch f.number {
+            case 1: t.time = f.uint32
+            case 2: t.deviceMetrics = try MeshPBDeviceMetrics.decode(f.bytes)
+            default: break
+            }
+        }
+        return t
     }
 }
 

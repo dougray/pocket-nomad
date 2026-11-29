@@ -41,6 +41,8 @@ import org.nomadpocket.mesh.proto.MeshPBRouting
 import org.nomadpocket.mesh.proto.MeshPBToRadio
 import org.nomadpocket.mesh.proto.MeshPBUser
 import org.nomadpocket.mesh.proto.MeshPort
+import org.nomadpocket.mesh.proto.MeshPBDeviceMetrics
+import org.nomadpocket.mesh.proto.MeshPBTelemetry
 import org.nomadpocket.mesh.proto.MeshRoutingError
 import java.util.Locale
 import kotlin.math.abs
@@ -847,10 +849,18 @@ class MeshService(
         }
         if (info.snr != 0f) n = n.copy(snr = info.snr)
         info.hopsAway?.let { n = n.copy(hopsAway = it) }
-        info.deviceMetrics?.batteryLevel?.let { n = n.copy(batteryLevel = it) }
+        info.deviceMetrics?.let { n = applyMetrics(it, n) }
         putNode(n)
         scheduleSave()
     }
+
+    private fun applyMetrics(m: MeshPBDeviceMetrics, n: MeshNode): MeshNode = n.copy(
+        batteryLevel = m.batteryLevel ?: n.batteryLevel,
+        voltage = m.voltage?.takeIf { it > 0f } ?: n.voltage,
+        channelUtilization = m.channelUtilization ?: n.channelUtilization,
+        airUtilTx = m.airUtilTx ?: n.airUtilTx,
+        uptimeSeconds = m.uptimeSeconds ?: n.uptimeSeconds,
+    )
 
     private fun apply(u: MeshPBUser, n: MeshNode): MeshNode = n.copy(
         userID = u.id.ifEmpty { n.userID },
@@ -888,6 +898,14 @@ class MeshService(
             MeshPort.NODE_INFO -> {
                 val user = runCatching { MeshPBUser.decode(data.payload) }.getOrNull()
                 if (user != null && p.from != 0L) putNode(apply(user, node(p.from)))
+            }
+            MeshPort.TELEMETRY -> {
+                val t = runCatching { MeshPBTelemetry.decode(data.payload) }.getOrNull()
+                val m = t?.deviceMetrics
+                if (m != null && p.from != 0L) {
+                    putNode(applyMetrics(m, node(p.from)))
+                    NodeHealth.record(p.from, m.batteryLevel?.toInt(), m.voltage)
+                }
             }
             MeshPort.ROUTING -> handleRouting(p, data)
             MeshPort.ADMIN -> handleAdmin(p, data)

@@ -45,6 +45,11 @@ data class DriveState(
      * service posts one alert then) and cleared when a radio connects.
      */
     val radioOutage: Boolean = false,
+    /**
+     * Radios missing for RADIO_OUTAGE_MILLIS while another one is connected (on 24 Nov the
+     * MeshCore radio was gone for 6 h 40 min and nothing said so). The service alerts for them.
+     */
+    val missingRadios: Set<Firmware> = emptySet(),
 )
 
 /** One radio's share of a drive. */
@@ -108,7 +113,7 @@ class DriveMode(
     val stateFlow: StateFlow<DriveState> = _state.asStateFlow()
     val state: DriveState get() = _state.value
 
-    private val _pinging = MutableStateFlow(prefs.getBoolean(Keys.PINGING, true))
+    private val _pinging = MutableStateFlow(prefs.getBoolean(Keys.PINGING, false))
     private val _targets = MutableStateFlow(Firmware.entries.associateWith { fw ->
         // A single-radio target not yet migrated still counts for that radio.
         (prefs.getLong(targetKey(fw), 0).takeIf { it != 0L } ?: prefs.getLong(LEGACY_TARGET, 0)).takeIf { it != 0L }
@@ -152,6 +157,7 @@ class DriveMode(
     private val dropsAtHeartbeat = mutableMapOf<Firmware, Int>()
     /** Since when no remembered radio has been connected; null while one is (or none is remembered). */
     private var noRadioSince: Long? = null
+    private val missingSince = mutableMapOf<Firmware, Long>()
 
     private object Keys {
         const val PINGING = "drive.pinging"
@@ -189,6 +195,7 @@ class DriveMode(
         samplesAtHeartbeat = coverage.samples.size
         dropsAtHeartbeat.clear()
         noRadioSince = null
+        missingSince.clear()
         radios().forEach { (fw, mesh) -> dropsAtHeartbeat[fw] = mesh.briefDrops }
         coverage.recording = true
         onActiveChanged(true)
@@ -205,7 +212,8 @@ class DriveMode(
         log("drive mode off: $reason · ${state.sent} pings, ${state.reached} reached, ${state.relayed} relayed, ${state.unanswered} unanswered")
         prefs.remove(Keys.ACTIVE_SINCE)
         noRadioSince = null
-        _state.value = state.copy(active = false, pingNote = null, waiting = false, radioOutage = false,
+        missingSince.clear()
+        _state.value = state.copy(active = false, pingNote = null, waiting = false, radioOutage = false, missingRadios = emptySet(),
             radios = state.radios.mapValues { it.value.copy(waiting = false, note = null) })
         loop?.cancel()
         loop = null
@@ -325,6 +333,7 @@ class DriveMode(
     private fun checkRadioOutage(inUse: List<Pair<Firmware, MeshService>>) {
         val remembered = inUse.filter { it.second.lastDeviceID != null && !it.second.notWithMe }
         val anyConnected = inUse.any { it.second.connection.isConnected }
+        checkMissingRadios(remembered, anyConnected)
         if (remembered.isEmpty() || anyConnected) {
             val since = noRadioSince
             noRadioSince = null
@@ -344,6 +353,18 @@ class DriveMode(
             _state.value = state.copy(radioOutage = true)
             log("alert: no radio connected for 5 min · not recording radios")
         }
+    }
+
+    /** One radio missing while another is connected: its own alert, once per outage. */
+    private fun checkMissingRadios(remembered: List<Pair<Firmware, MeshService>>, anyConnected: Boolean) {
+        val gone = if (anyConnected) remembered.filter { !it.second.connection.isConnected }.map { it.first }.toSet() else emptySet()
+        missingSince.keys.retainAll(gone)
+        gone.forEach { missingSince.getOrPut(it) { now() } }
+        val missing = gone.filter { now() - missingSince.getValue(it) >= RADIO_OUTAGE_MILLIS }.toSet()
+        if (missing == state.missingRadios) return
+        (missing - state.missingRadios).forEach { log("alert: ${it.displayName} radio not connected for 5 min · not recording it") }
+        (state.missingRadios - missing).forEach { if (it !in gone) log("${it.displayName} radio connected again · recording it") }
+        _state.value = state.copy(missingRadios = missing)
     }
 
     private fun radio(fw: Firmware): RadioDriveState = state.radios[fw] ?: RadioDriveState()

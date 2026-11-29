@@ -1,0 +1,1 @@
+Drive mode now maps by listening: the Ping test is off unless you turn it on. If one of two radios drops out for 5 minutes during a drive (flat, switched off or out of range), you get an alert saying which one. Beta: tell us what breaks.

@@ -164,4 +164,33 @@ class DriveOutageTest {
         assertEquals(0, alerts())
         assertFalse(d.state.radioOutage)
     }
+
+    /** 24 Nov drive: one radio gone for hours while the other worked, and nothing said so. */
+    @Test fun oneRadioMissingWhileTheOtherWorksAlertsOnce() {
+        val (a, _) = connected()
+        val fakeB = FakeMeshTransport()
+        val b = MeshService(fakeB, MeshStore(File(h.dir, "b").apply { mkdirs() }), h.prefs, h.scope, now = { clock })
+        b.start()
+        b.connect(MeshDiscoveredDevice("dev", "R", -50, 0))
+        fakeB.handshake()
+        val d = drive { listOf(Firmware.MESHTASTIC to a, Firmware.MESHCORE to b) }
+        assertFalse("drives listen; pinging is off until turned on", d.pinging)
+        d.start()
+        lose(fakeB)
+        d.tick()
+        d.run(DriveMode.RADIO_OUTAGE_MILLIS - 1)
+        assertEquals(emptySet<Firmware>(), d.state.missingRadios)
+
+        d.run(1)
+        assertEquals(setOf(Firmware.MESHCORE), d.state.missingRadios)
+        assertFalse("the whole-drive alert is for no radio at all", d.state.radioOutage)
+        d.run(60 * 60_000L)
+        assertEquals(1, log.count { it.startsWith("alert: MeshCore radio not connected") })
+
+        fakeB.handshake()
+        d.tick()
+        assertEquals(emptySet<Firmware>(), d.state.missingRadios)
+        assertTrue(log.any { it == "MeshCore radio connected again · recording it" })
+    }
+
 }

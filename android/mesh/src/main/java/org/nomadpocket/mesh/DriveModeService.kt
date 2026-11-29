@@ -87,6 +87,7 @@ class DriveModeService : Service() {
                             wakeLock?.acquire(WAKE_LOCK_MILLIS) // renew: drive mode has no time limit
                         }
                         showOutageAlert(st.active && st.radioOutage)
+                        showMissingAlert(if (st.active) st.missingRadios else emptySet())
                     }
             }
         }
@@ -97,6 +98,7 @@ class DriveModeService : Service() {
         scope?.cancel()
         scope = null
         showOutageAlert(false)
+        showMissingAlert(emptySet())
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
         if (holdingLocation) {
@@ -128,6 +130,34 @@ class DriveModeService : Service() {
             .build()
         // Without notification permission (Android 13+) this is dropped; the ongoing notification still says it.
         try { nm.notify(ALERT_ID, alert) } catch (_: SecurityException) {}
+    }
+
+    private var missingShown: Set<Firmware> = emptySet()
+
+    /** One radio gone while the other keeps working (DriveState.missingRadios). */
+    private fun showMissingAlert(missing: Set<Firmware>) {
+        if (missing == missingShown) return
+        val added = missing - missingShown
+        missingShown = missing
+        val nm = getSystemService(NotificationManager::class.java) ?: return
+        if (missing.isEmpty()) { nm.cancel(MISSING_ALERT_ID); return }
+        if (added.isEmpty()) return
+        val names = missing.joinToString(" and ") { it.displayName }
+        val text = "Drive mode hasn't heard from your $names radio for 5 minutes. Check that it's on, charged and near the phone."
+        val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
+            PendingIntent.getActivity(this, 4, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        }
+        val alert = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.mesh_ic_drive)
+            .setContentTitle("$names radio isn't connected")
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        try { nm.notify(MISSING_ALERT_ID, alert) } catch (_: SecurityException) {}
     }
 
     /** "Meshtastic connected · MeshCore waiting", for the radios in use. */
@@ -176,6 +206,7 @@ class DriveModeService : Service() {
         private const val NOTIFICATION_ID = 4107
         private const val ALERT_CHANNEL_ID = "mesh.drive.alert"
         private const val ALERT_ID = 4108
+        private const val MISSING_ALERT_ID = 4109
 
         private fun ensureChannel(context: Context) {
             // Notification channels exist from Android 8.0; before that the notification just shows.

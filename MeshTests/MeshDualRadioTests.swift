@@ -498,4 +498,31 @@ final class MeshDualRadioTests: XCTestCase {
         XCTAssertTrue(sos.detail.contains("Meshtastic: sent"))
         XCTAssertTrue(sos.detail.contains("MeshCore: sent"))
     }
+
+    /// 24 Nov drive: the MeshCore radio was gone for 6 h 40 min while Meshtastic kept working,
+    /// and nothing said so. Now one radio missing for 5 minutes raises its own alert, once.
+    func testDriveModeAlertsWhenOneRadioGoesMissing() throws {
+        let (svc, fake, _) = try dual()
+        var clock = Date()
+        let store = CoverageStore(defaults: defaults, fileURL: dir.appending(path: "cov.json"), location: { nil },
+                                  nodeName: { _, _ in "" }, now: { clock }, controlsGPS: false)
+        let drive = DriveMode(mesh: svc, coverage: store, defaults: defaults, now: { clock })
+        var alerts: [String] = []
+        drive.notify = { title, _ in alerts.append(title) }
+        XCTAssertFalse(drive.pinging, "drives listen; pinging is off until turned on")
+
+        drive.tick()
+        fake.onEvent?(.disconnected(id: core, reason: "Link lost", willReconnect: true))
+        drive.tick()
+        clock += NoRadioWatch.alertAfter - 1
+        drive.tick()
+        XCTAssertEqual(alerts, [], "not before 5 minutes")
+        clock += 2
+        drive.tick()
+        XCTAssertEqual(alerts, ["MeshCore radio isn't connected"])
+        clock += 600
+        drive.tick()
+        XCTAssertEqual(alerts.count, 1, "once per outage")
+    }
+
 }

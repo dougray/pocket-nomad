@@ -157,6 +157,11 @@ struct MeshNode: Codable, Identifiable, Equatable, Sendable {
     var longitude: Double?
     var altitude: Int32?
     var batteryLevel: UInt32?
+    /// Battery voltage, channel use, transmit airtime (both 0 to 100 percent) and uptime from the radio's own telemetry.
+    var voltage: Float?
+    var channelUtilization: Float?
+    var airUtilTx: Float?
+    var uptimeSeconds: UInt32?
     var hasPublicKey = false
     /// MeshCore: first 6 bytes of the contact's public key, used to address direct messages.
     var publicKeyPrefix: Data?

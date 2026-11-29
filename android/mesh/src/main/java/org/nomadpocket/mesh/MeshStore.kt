@@ -107,6 +107,10 @@ class MeshStore(val directory: File) {
             n.longitude?.let { put("longitude", it) }
             n.altitude?.let { put("altitude", it) }
             n.batteryLevel?.let { put("batteryLevel", it) }
+            n.voltage?.let { put("voltage", it.toDouble()) }
+            n.channelUtilization?.let { put("channelUtilization", it.toDouble()) }
+            n.airUtilTx?.let { put("airUtilTx", it.toDouble()) }
+            n.uptimeSeconds?.let { put("uptimeSeconds", it) }
             n.publicKeyPrefix?.let { put("publicKeyPrefix", it.hex()) }
             n.meshCoreType?.let { put("meshCoreType", it.raw) }
             n.role?.let { put("role", it) }
@@ -122,6 +126,10 @@ class MeshStore(val directory: File) {
             longitude = if (o.has("longitude")) o.getDouble("longitude") else null,
             altitude = if (o.has("altitude")) o.getInt("altitude") else null,
             batteryLevel = if (o.has("batteryLevel")) o.getLong("batteryLevel") else null,
+            voltage = if (o.has("voltage")) o.getDouble("voltage").toFloat() else null,
+            channelUtilization = if (o.has("channelUtilization")) o.getDouble("channelUtilization").toFloat() else null,
+            airUtilTx = if (o.has("airUtilTx")) o.getDouble("airUtilTx").toFloat() else null,
+            uptimeSeconds = if (o.has("uptimeSeconds")) o.getLong("uptimeSeconds") else null,
             hasPublicKey = o.optBoolean("hasPublicKey"),
             publicKeyPrefix = if (o.has("publicKeyPrefix")) Bytes.fromHex(o.getString("publicKeyPrefix")) else null,
             meshCoreType = if (o.has("meshCoreType")) MeshCoreContactType.of(o.getInt("meshCoreType")) else null,

@@ -348,13 +348,12 @@ class DriveModeTest {
 
     private fun drive(mesh: MeshService): Pair<DriveMode, CoverageStore> {
         val coverage = CoverageStore(prefs, File(h.dir, "c.json"), h.scope, location = { fix }, now = { clock })
-        return DriveMode(mesh, coverage, prefs, h.scope, now = { clock }, onActiveChanged = { active.add(it) }) to coverage
+        return DriveMode(mesh, coverage, prefs, h.scope, now = { clock }, onActiveChanged = { active.add(it) }).apply { pinging = true } to coverage
     }
 
     @Test fun pingsAreRateLimitedByTimeAndDistance() {
         val (mesh, fake) = connectedMesh()
         val (d, coverage) = drive(mesh)
-        assertTrue("pinging is on by default", d.pinging)
         d.start()
         assertEquals(listOf(true), active)
         assertTrue("drive mode turns recording on", coverage.recording)
