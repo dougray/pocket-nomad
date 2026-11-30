@@ -797,3 +797,14 @@
 "Companion radio" = "radio compagnon";
 "This contact has no key yet. Wait until its radio is heard, then try again." = "Ce contact n'a pas encore de clé. Attendez que sa radio soit entendue, puis réessayez.";
 "Before using it here, set the radio up once with the setup app or web page from its firmware's makers: set the LoRa region for where you are (in the US, 915 MHz), since a radio with no region will not transmit. A companion radio needs its Companion (Bluetooth) firmware. Keep the default public channel to reach people nearby, or make a private one and share it with your group. Then come back here and tap Find a radio." = "Avant de l'utiliser ici, configurez la radio une fois avec l'application ou la page web des créateurs de son firmware : choisissez la région LoRa où vous êtes (aux États-Unis, 915 MHz), car une radio sans région n'émet pas. Une radio compagnon a besoin de son firmware Companion (Bluetooth). Gardez le canal public par défaut pour joindre les personnes proches, ou créez-en un privé et partagez-le avec votre groupe. Puis revenez ici et touchez Trouver une radio.";
+"just now" = "à l'instant";
+"%@ min ago" = "il y a %@ min";
+"%@ h ago" = "il y a %@ h";
+"%@ d ago" = "il y a %@ j";
+"SSW" = "SSO";
+"SW" = "SO";
+"WSW" = "OSO";
+"W" = "O";
+"WNW" = "ONO";
+"NW" = "NO";
+"NNW" = "NNO";

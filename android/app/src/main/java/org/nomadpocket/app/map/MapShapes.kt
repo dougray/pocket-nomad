@@ -21,6 +21,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import org.nomadpocket.i18n.LocalizedUnits
 
 data class ShapePoint(val latitude: Double, val longitude: Double)
 
@@ -109,7 +110,7 @@ object ShapeMath {
 
     fun bearingText(degrees: Double): String {
         val dirs = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
-        return "${degrees.roundToInt() % 360}° ${dirs[((degrees + 22.5) / 45).toInt() % 8]}"
+        return "${degrees.roundToInt() % 360}° ${LocalizedUnits.compass(dirs[((degrees + 22.5) / 45).toInt() % 8])}"
     }
 
     /** "Camp perimeter: 9.88 acres, 0.50 mi around, centre 39.7409,-104.9888 DM79mr", trimmed to fit a mesh message. */

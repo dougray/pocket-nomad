@@ -107,7 +107,7 @@ struct HamStationRow: View {
         let km = HamGeo.distanceKm((me.coordinate.latitude, me.coordinate.longitude), (lat, lon))
         let b = HamGeo.bearing((me.coordinate.latitude, me.coordinate.longitude), (lat, lon))
         let dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-        let dir = dirs[Int((b + 22.5) / 45) % 8]
+        let dir = LocalizedUnits.compass(dirs[Int((b + 22.5) / 45) % 8])
         let miles = km * 0.621371
         return miles < 10 ? String(format: "%.1f mi %@", miles, dir) : String(format: "%.0f mi %@", miles, dir)
     }

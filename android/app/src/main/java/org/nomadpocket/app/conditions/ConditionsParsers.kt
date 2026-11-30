@@ -14,6 +14,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import org.nomadpocket.i18n.LocalizedUnits
 
 object ConditionsParsers {
     class Failure(message: String) : Exception(message)
@@ -128,7 +129,7 @@ object ConditionsParsers {
     }
 
     fun compass(degrees: Int): String =
-        listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[(((degrees % 360 + 360) % 360 + 22.5) / 45).toInt() % 8]
+        LocalizedUnits.compass(listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[(((degrees % 360 + 360) % 360 + 22.5) / 45).toInt() % 8])
 
     // MARK: NOAA space weather
 
@@ -221,13 +222,7 @@ object ConditionsParsers {
     val radioChannels = listOf("162.400" to "WX2", "162.425" to "WX4", "162.450" to "WX5", "162.475" to "WX3", "162.500" to "WX6", "162.525" to "WX7", "162.550" to "WX1")
 
     fun age(whenMillis: Long, nowMillis: Long): String {
-        val s = maxOf(0L, (nowMillis - whenMillis) / 1000)
-        return when {
-            s < 90 -> "just now"
-            s < 3600 -> "${s / 60} min ago"
-            s < 86_400 -> "${s / 3600} h ago"
-            else -> "${s / 86_400} d ago"
-        }
+        return LocalizedUnits.age((nowMillis - whenMillis) / 1000)
     }
 
     // MARK: SondeHub weather balloons

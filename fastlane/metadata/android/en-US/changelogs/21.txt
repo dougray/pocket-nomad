@@ -1,0 +1,1 @@
+Spanish and French now cover times ("hace 3 h", "il y a 3 h") and compass points across Conditions, the map, POTA, Ham and the compass. Beta: tell us what breaks.

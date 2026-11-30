@@ -229,7 +229,7 @@ struct MeshBluetoothHelp: View {
 
 extension Date {
     var meshRelative: String {
-        if abs(timeIntervalSinceNow) < 60 { return "just now" }
+        if abs(timeIntervalSinceNow) < 60 { return LocalizedUnits.text("just now") }
         return formatted(.relative(presentation: .named))
     }
 }

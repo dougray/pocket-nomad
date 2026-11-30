@@ -59,6 +59,6 @@ enum CoordinateFormat {
 
     static func cardinal(_ degrees: Double) -> String {
         let names = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
-        return names[Int((degrees / 22.5).rounded()) % 16]
+        return LocalizedUnits.compass(names[Int((degrees / 22.5).rounded()) % 16])
     }
 }

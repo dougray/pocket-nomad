@@ -15,6 +15,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
+import org.nomadpocket.i18n.LocalizedUnits
 
 data class Observer(val latitude: Double, val longitude: Double, val altitudeMetres: Double = 0.0)
 
@@ -133,12 +134,6 @@ object SatelliteMath {
 
     /** "just now", "10 min ago", "2 h ago", "3 d ago". */
     fun age(whenMillis: Long, nowMillis: Long): String {
-        val s = maxOf(0L, (nowMillis - whenMillis) / 1000)
-        return when {
-            s < 90 -> "just now"
-            s < 3600 -> "${s / 60} min ago"
-            s < 86_400 -> "${s / 3600} h ago"
-            else -> "${s / 86_400} d ago"
-        }
+        return LocalizedUnits.age((nowMillis - whenMillis) / 1000)
     }
 }

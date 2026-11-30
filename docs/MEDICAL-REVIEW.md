@@ -96,3 +96,10 @@ The first pass left ten questions open. This pass read the primary texts where t
 - Whether trained users should get coral snake pressure-wrap advice.
 - The Red Cross coral snake text and AHA 2024 snakebite table were not compared word for word.
 - A licensed clinician has still not read the guides. With the second pass, a short review of the snakebite questions above is what remains.
+
+## Third pass (2026-11-29): the three flagged guides re-checked
+
+- The snakebite, heart-attack (aspirin) and shock guides still carry the wording from the passes above; nothing had drifted.
+- **2026 Wilderness Medical Society pit viper update** (Brandehoff et al., *Wilderness Environ Med* 2026, doi:10.1177/10806032261451823), read from its abstract and search excerpts, not the full text: out-of-hospital care is to remove constricting items and loosely immobilize the bitten limb at heart level (strong recommendation, low-quality evidence), then get the person to antivenom quickly. Raising the limb above the heart is a hospital step once treatment has started. This matches the guide ("still, relaxed and slightly bent, at about the level of the heart ... a loose splint"), so no change.
+- Still open: the full 2026 WMS text was not read word for word, and coral snake pressure-wrap advice for trained users is unchanged. A licensed clinician still has to sign off before the App Store release.
+

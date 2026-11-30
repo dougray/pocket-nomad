@@ -57,6 +57,7 @@ import org.nomadpocket.app.ui.cardColor
 import org.nomadpocket.core.CoordinateFormat
 import java.util.Locale
 import kotlin.math.abs
+import org.nomadpocket.i18n.LocalizedUnits
 
 @Composable
 fun CompassScreen(modifier: Modifier) {
@@ -82,7 +83,7 @@ fun CompassScreen(modifier: Modifier) {
         Dial(heading, lockedBearing)
         if (heading != null) {
             Text(
-                "${Math.round(heading).toInt() % 360}° ${CoordinateFormat.cardinal(heading)}",
+                "${Math.round(heading).toInt() % 360}° ${LocalizedUnits.compass(CoordinateFormat.cardinal(heading))}",
                 fontSize = 44.sp, fontWeight = FontWeight.Bold,
             )
             lockedBearing?.let { bearing ->

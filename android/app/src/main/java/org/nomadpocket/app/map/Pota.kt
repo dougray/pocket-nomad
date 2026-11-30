@@ -20,6 +20,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDateTime
 import java.time.ZoneOffset
+import org.nomadpocket.i18n.LocalizedUnits
 
 data class PotaPark(val reference: String, val name: String, val latitude: Double, val longitude: Double)
 
@@ -66,8 +67,7 @@ object PotaParsers {
     fun rounded(v: Double) = Math.round(v * 10) / 10.0
 
     fun ageText(thenMillis: Long, nowMillis: Long): String {
-        val s = (nowMillis - thenMillis) / 1000
-        return when { s < 90 -> "just now"; s < 3600 -> "${s / 60} min ago"; s < 86400 -> "${s / 3600} h ago"; else -> "${s / 86400} d ago" }
+        return LocalizedUnits.age((nowMillis - thenMillis) / 1000)
     }
 }
 

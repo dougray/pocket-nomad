@@ -53,4 +53,20 @@ final class BalloonTests: XCTestCase {
         }
     }
 
+    /// Relative ages and compass points have Spanish and French forms, and stay English here.
+    func testAgesAndCompassPointsAreTranslated() throws {
+        for (lang, ago, west) in [("es", "hace %@ h", "O"), ("fr", "il y a %@ h", "O")] {
+            let path = try XCTUnwrap(Bundle(for: MeshService.self).path(forResource: lang, ofType: "lproj"), lang)
+            let b = try XCTUnwrap(Bundle(path: path))
+            XCTAssertEqual(b.localizedString(forKey: "%@ h ago", value: "MISSING", table: nil), ago)
+            XCTAssertEqual(b.localizedString(forKey: "W", value: "MISSING", table: nil), west)
+            for key in ["just now", "%@ min ago", "%@ d ago", "SSW", "SW", "WSW", "WNW", "NW", "NNW"] {
+                XCTAssertNotEqual(b.localizedString(forKey: key, value: "MISSING", table: nil), "MISSING", "\(lang): \(key)")
+            }
+        }
+        XCTAssertEqual(LocalizedUnits.age(seconds: 3 * 3600 + 5), "3 h ago")
+        XCTAssertEqual(LocalizedUnits.age(seconds: 30), "just now")
+        XCTAssertEqual(CoordinateFormat.cardinal(225), "SW")
+    }
+
 }

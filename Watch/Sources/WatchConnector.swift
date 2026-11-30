@@ -97,7 +97,9 @@ extension WatchConnector: WCSessionDelegate {
     nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: (any Error)?) {
         let reachable = session.isReachable
         let context = try? WatchRelay.decode(WatchRelay.Status.self, from: session.receivedApplicationContext)
+        let lists = ChecklistSync.decode(ChecklistSync.Snapshot.self, session.receivedApplicationContext[ChecklistSync.contextKey])
         Task { @MainActor in
+            if let lists { WatchChecklists.shared.receive(lists) }
             self.isReachable = reachable
             if let context, self.status == nil { self.apply(context) }
             if reachable { await self.refresh() }
@@ -113,7 +115,11 @@ extension WatchConnector: WCSessionDelegate {
     }
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-        guard let status = try? WatchRelay.decode(WatchRelay.Status.self, from: applicationContext) else { return }
-        Task { @MainActor in self.apply(status) }
+        let lists = ChecklistSync.decode(ChecklistSync.Snapshot.self, applicationContext[ChecklistSync.contextKey])
+        let status = try? WatchRelay.decode(WatchRelay.Status.self, from: applicationContext)
+        Task { @MainActor in
+            if let lists { WatchChecklists.shared.receive(lists) }
+            if let status { self.apply(status) }
+        }
     }
 }

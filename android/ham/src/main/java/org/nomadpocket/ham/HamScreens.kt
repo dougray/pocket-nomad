@@ -95,6 +95,7 @@ import org.nomadpocket.mesh.ui.MeshTheme
 import org.nomadpocket.mesh.ui.rememberPermissionRequest
 import java.text.DateFormat
 import java.util.Date
+import org.nomadpocket.i18n.LocalizedUnits
 
 sealed class HamRoute {
     object Tnc : HamRoute()
@@ -373,7 +374,7 @@ private fun stationSubtitle(s: HamStation) =
 private fun distance(s: HamStation, me: Pair<Double, Double>?): String? {
     if (me == null || s.latitude == null || s.longitude == null) return null
     val mi = HamGeo.distanceKm(me.first, me.second, s.latitude, s.longitude) * 0.621371
-    val dir = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[((HamGeo.bearing(me.first, me.second, s.latitude, s.longitude) + 22.5) / 45).toInt() % 8]
+    val dir = LocalizedUnits.compass(listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[((HamGeo.bearing(me.first, me.second, s.latitude, s.longitude) + 22.5) / 45).toInt() % 8])
     return if (mi < 10) "%.1f mi %s".format(mi, dir) else "%.0f mi %s".format(mi, dir)
 }
 

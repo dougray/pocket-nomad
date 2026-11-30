@@ -4,6 +4,8 @@ import SwiftUI
 struct ChecklistState: Codable {
     var checked: [String: Set<String>] = [:]
     var custom: [String: [String]] = [:]
+    /// When anything last changed (missing in files from before watch sync).
+    var updated: Date?
 
     static let url = URL.applicationSupportDirectory.appending(path: "checklists.json")
 
@@ -12,10 +14,30 @@ struct ChecklistState: Codable {
         return (try? JSONDecoder().decode(ChecklistState.self, from: data)) ?? ChecklistState()
     }
 
-    func save() {
+    /// Saves and tells the watch. `at` is when the change was made (a watch tap's own time).
+    mutating func save(at: Date = Date()) {
+        updated = max(at, updated ?? .distantPast)
         try? FileManager.default.createDirectory(at: URL.applicationSupportDirectory, withIntermediateDirectories: true)
         try? JSONEncoder().encode(self).write(to: Self.url, options: .atomic)
+        NotificationCenter.default.post(name: .checklistsChanged, object: nil)
     }
+
+    var snapshot: ChecklistSync.Snapshot {
+        ChecklistSync.Snapshot(checked: checked, custom: custom, updated: updated ?? .distantPast,
+                               lists: GuideStore.checklists)
+    }
+
+    /// A tick or untick made on the watch.
+    static func receive(_ toggle: ChecklistSync.Toggle) {
+        var state = load()
+        ChecklistSync.apply(toggle, to: &state.checked)
+        state.save(at: toggle.at)
+    }
+}
+
+extension Notification.Name {
+    /// Checklist ticks changed (on this phone or from the watch).
+    static let checklistsChanged = Notification.Name("checklistsChanged")
 }
 
 struct ChecklistsView: View {
@@ -38,6 +60,10 @@ struct ChecklistsView: View {
             }
         }
         .navigationTitle("Checklists")
+        .onReceive(NotificationCenter.default.publisher(for: .checklistsChanged)) { _ in
+            let fresh = ChecklistState.load()
+            if fresh.checked != state.checked || fresh.custom != state.custom { state = fresh }
+        }
     }
 }
 

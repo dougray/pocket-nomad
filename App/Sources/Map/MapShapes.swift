@@ -103,7 +103,7 @@ enum ShapeMath {
 
     static func bearingText(_ degrees: Double) -> String {
         let dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-        return "\(Int(degrees.rounded()) % 360)° \(dirs[Int((degrees + 22.5) / 45) % 8])"
+        return "\(Int(degrees.rounded()) % 360)° \(LocalizedUnits.compass(dirs[Int((degrees + 22.5) / 45) % 8]))"
     }
 
     /// "Camp perimeter: 2.41 acres, 0.62 mi around, centre 39.7400,-104.9900 DM79mr", trimmed to fit a mesh message.

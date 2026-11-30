@@ -18,13 +18,6 @@ struct Guide: Codable, Identifiable, Hashable, Sendable {
     let keywords: [String]?
 }
 
-struct Checklist: Codable, Identifiable, Hashable, Sendable {
-    let id: String
-    let title: String
-    let symbol: String
-    let items: [String]
-}
-
 /// The survival guides bundled with the app. They work with nothing downloaded.
 enum GuideStore {
     static let root = Bundle.main.url(forResource: "Guides", withExtension: nil)!

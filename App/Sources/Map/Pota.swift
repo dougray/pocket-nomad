@@ -88,11 +88,7 @@ enum PotaParsers {
     static func rounded(_ v: Double) -> Double { (v * 10).rounded() / 10 }
 
     static func ageText(_ date: Date, now: Date) -> String {
-        let s = Int(now.timeIntervalSince(date))
-        if s < 90 { return "just now" }
-        if s < 3600 { return "\(s / 60) min ago" }
-        if s < 86400 { return "\(s / 3600) h ago" }
-        return "\(s / 86400) d ago"
+        LocalizedUnits.age(seconds: now.timeIntervalSince(date))
     }
 }
 

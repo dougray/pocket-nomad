@@ -21,7 +21,7 @@ struct NomadWatchApp: App {
 }
 
 enum WatchRoute: Hashable {
-    case signal, compass, firstAid, guide(String), messages, reply(WatchRelay.Conversation, String, String?)
+    case signal, compass, firstAid, guide(String), messages, checklists, reply(WatchRelay.Conversation, String, String?)
 
     /// Complication links: nomadpocket-watch://sos and nomadpocket-watch://compass.
     init?(url: URL) {
@@ -30,6 +30,7 @@ enum WatchRoute: Hashable {
         case "compass": self = .compass
         case "firstaid": self = .firstAid
         case "messages": self = .messages
+        case "checklists": self = .checklists
         default: return nil
         }
     }
@@ -44,6 +45,7 @@ enum WatchRoute: Hashable {
         case "compass", "position": return [.compass]
         case "firstaid": return [.firstAid]
         case "messages": return [.messages]
+        case "checklists": return [.checklists]
         case "reply": return [.messages, .reply(.channel(0), "Primary channel", nil)]
         default: return []
         }
@@ -72,6 +74,7 @@ struct WatchRootView: View {
                     case .guide(let id):
                         if let card = cards.first(where: { $0.id == id }) { FirstAidDetailView(card: card) }
                     case .messages: MessagesView()
+                    case .checklists: ChecklistListView()
                     case .reply(let conversation, let title, let network): QuickReplyView(conversation: conversation, title: title, network: network)
                     }
                 }
@@ -105,6 +108,7 @@ struct HomeView: View {
             row("Compass", "location.north.line.fill", .compass)
             row("First aid", "cross.case.fill", .firstAid)
             row("Messages", "antenna.radiowaves.left.and.right", .messages)
+            row("Checklists", "checklist", .checklists)
         }
         .navigationTitle("Pocket Nomad")
     }

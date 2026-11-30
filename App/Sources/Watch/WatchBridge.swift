@@ -23,6 +23,9 @@ final class WatchBridge: NSObject {
         WCSession.default.delegate = self
         WCSession.default.activate()
         observeMesh()
+        NotificationCenter.default.addObserver(forName: .checklistsChanged, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.pushStatus() }
+        }
     }
 
     // MARK: - Requests
@@ -139,7 +142,9 @@ final class WatchBridge: NSObject {
     private func pushStatus() {
         let session = WCSession.default
         guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled,
-              let context = try? WatchRelay.encode(status()) else { return }
+              var context = try? WatchRelay.encode(status()) else { return }
+        // One context carries both: a new one replaces the last, so the checklists ride along.
+        context[ChecklistSync.contextKey] = ChecklistSync.encode(ChecklistState.load().snapshot)
         try? session.updateApplicationContext(context)
     }
 }
@@ -159,6 +164,12 @@ extension WatchBridge: WCSessionDelegate {
     nonisolated func sessionDidDeactivate(_ session: WCSession) {
         // Switching watches: reactivate for the new one.
         session.activate()
+    }
+
+    /// Checklist taps from the watch, queued with transferUserInfo.
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        guard let toggle = ChecklistSync.decode(ChecklistSync.Toggle.self, userInfo[ChecklistSync.toggleKey]) else { return }
+        Task { @MainActor in ChecklistState.receive(toggle) }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any],

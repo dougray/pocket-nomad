@@ -158,7 +158,7 @@ enum ConditionsParsers {
     }
 
     static func compass(_ degrees: Int) -> String {
-        ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Int(((Double(degrees).truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360) + 22.5) / 45) % 8]
+        LocalizedUnits.compass(["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Int(((Double(degrees).truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360) + 22.5) / 45) % 8])
     }
 
     // MARK: NOAA space weather
@@ -280,11 +280,7 @@ enum ConditionsParsers {
 
     /// "12 min ago", "3 h ago", "2 d ago".
     static func age(_ date: Date, now: Date) -> String {
-        let s = max(0, now.timeIntervalSince(date))
-        if s < 90 { return "just now" }
-        if s < 3600 { return "\(Int(s / 60)) min ago" }
-        if s < 86_400 { return "\(Int(s / 3600)) h ago" }
-        return "\(Int(s / 86_400)) d ago"
+        LocalizedUnits.age(seconds: now.timeIntervalSince(date))
     }
 
     // MARK: SondeHub weather balloons

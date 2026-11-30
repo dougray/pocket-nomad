@@ -61,8 +61,9 @@ light) and multiple windows. Screenshots: `docs/appstore/ipad-new-*.png`. The pl
 
 **Built (branch watch-app):** SOS light, mesh SOS via the phone, compass and
 position, urgent first-aid steps, messages with quick replies, SOS and compass
-complications. Needs a test on a real watch with a real radio. Checklists are
-still to do.
+complications. Checklists built 2026-11-29: ticks sync both ways with the phone
+(phone owns them; watch taps are queued and survive the phone being out of range).
+Needs a test on a real watch with a real radio.
 
 A companion for when the phone is in a pack or a pocket:
 
@@ -79,7 +80,8 @@ A companion for when the phone is in a pack or a pocket:
 
 - When the hardware build is done: a slide deck of the whole system, covering the
   app, radios, repeaters and the pole tower.
-- Medical review of the guides (snakebite limb position, aspirin wording, shock
-  positioning).
+- Medical review of the guides: the evidence check is done (docs/MEDICAL-REVIEW.md,
+  three passes, last 2026-11-29). What remains is sign-off by a licensed clinician
+  before the App Store release.
 - A public GitHub page with screenshots and use cases (after a fresh history and a
   check for personal data).

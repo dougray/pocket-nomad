@@ -67,6 +67,7 @@ import org.nomadpocket.mesh.MeshConnectionState
 import org.nomadpocket.mesh.MeshNode
 import org.nomadpocket.mesh.MeshRadioInfo
 import org.nomadpocket.mesh.displayName
+import org.nomadpocket.i18n.LocalizedUnits
 
 object MeshColors {
     val accent = Color(0xFFFC9712)
@@ -281,7 +282,7 @@ internal fun Context.openAppSettings() =
 /** "just now", "5 minutes ago". */
 fun meshRelative(millis: Long): String {
     val now = System.currentTimeMillis()
-    if (kotlin.math.abs(now - millis) < 60_000) return "just now"
+    if (kotlin.math.abs(now - millis) < 60_000) return LocalizedUnits.age(0)
     return DateUtils.getRelativeTimeSpanString(millis, now, DateUtils.MINUTE_IN_MILLIS).toString()
 }
 

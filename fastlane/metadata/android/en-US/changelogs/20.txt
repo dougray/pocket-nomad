@@ -1,1 +1,0 @@
-New: weather balloons on the map. Turn on the Weather balloons layer to see where each nearby radiosonde was last heard and a dashed line to where it's predicted to land. Spanish and French now cover balloons, the missing-radio alert and the radio setup text. Beta: tell us what breaks.
