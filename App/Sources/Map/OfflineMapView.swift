@@ -145,6 +145,10 @@ final class MapController {
     var showQuakes = UserDefaults.standard.object(forKey: "map.showQuakes") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showQuakes, forKey: "map.showQuakes") }
     }
+    /// Weather balloons and their predicted landings, from the Conditions snapshot.
+    var showBalloons = UserDefaults.standard.object(forKey: "map.showBalloons") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showBalloons, forKey: "map.showBalloons") }
+    }
     /// APRS stations and objects heard by the Ham tab's TNC.
     var showAPRS = UserDefaults.standard.object(forKey: "map.showAPRS") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showAPRS, forKey: "map.showAPRS") }
@@ -289,6 +293,7 @@ struct OfflineMapView: View {
                          nodes: mappedNodes, meshNodes: meshKnownNodes, known: shownKnown,
                          aprs: controller.showAPRS ? HamService.shared.stations.filter(\.hasPosition) : [],
                          quakes: controller.showQuakes ? ConditionsStore.shared.nearbyQuakes : [],
+                         balloons: controller.showBalloons ? (ConditionsStore.shared.balloons?.value ?? []) : [],
                          shapes: controller.showShapes ? shapes.shapes : [],
                          favorites: controller.showFavorites ? favorites.favorites : [],
                          aircraft: controller.showAircraft ? SdrState.shared.visibleAircraft(now: Date()) : [],
@@ -472,6 +477,7 @@ struct OfflineMapView: View {
             Toggle(isOn: $controller.showShapes) { Label("My drawings", systemImage: "scribble.variable") }
             Button { showShapesList = true } label: { Label("Drawings…", systemImage: "list.bullet.rectangle") }
             Toggle(isOn: $controller.showQuakes) { Label("Earthquakes (Conditions)", systemImage: "waveform.path.ecg") }
+            Toggle(isOn: $controller.showBalloons) { Label("Weather balloons (Conditions)", systemImage: "balloon") }
             Button { showKnownSheet = true } label: { Label("Download known radios…", systemImage: "arrow.down.circle") }
             Picker(selection: $controller.look) {
                 ForEach(MapLook.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
@@ -743,6 +749,8 @@ struct MapLibreView: UIViewRepresentable {
     var aprs: [HamStation] = []
     /// Recent earthquakes near the user (from Conditions).
     var quakes: [Quake] = []
+    /// Weather balloons near the user (from Conditions), each with its predicted landing.
+    var balloons: [Balloon] = []
     /// Saved drawings and the one being drawn.
     var shapes: [MapShape] = []
     var favorites: [Favorite] = []
@@ -803,6 +811,7 @@ struct MapLibreView: UIViewRepresentable {
         context.coordinator.syncKnown(on: view)
         context.coordinator.syncAPRS(on: view)
         context.coordinator.syncQuakes(on: view)
+        context.coordinator.syncBalloons(on: view)
         context.coordinator.syncShapes(on: view)
         context.coordinator.syncNavigation(on: view)
         context.coordinator.syncTerrain(on: view)
@@ -820,6 +829,7 @@ struct MapLibreView: UIViewRepresentable {
         private var knownKey = ""
         private var aprsKey = ""
         private var quakesKey = ""
+        private var balloonsKey = ""
         private var shapesKey = ""
         private var navKey = ""
         private var terrainSynced = ""
@@ -1278,6 +1288,70 @@ struct MapLibreView: UIViewRepresentable {
             style.addLayer(labels)
         }
 
+        /// Weather balloons: a teal dot where each was last heard, a dashed line to its predicted
+        /// landing and a ring there, labelled with height and landing time, for chasing a landed sonde.
+        func syncBalloons(on view: MLNMapView) {
+            guard let style = view.style else { return }
+            let key = parent.balloons.map { "\($0.id)|\($0.latitude)|\($0.longitude)|\($0.landing?.latitude ?? 0)" }.joined(separator: ";")
+            guard key != balloonsKey else { return }
+            balloonsKey = key
+            let metric = Locale.current.measurementSystem != .us
+            let time = DateFormatter()
+            time.timeStyle = .short
+            var points: [MLNPointFeature] = []
+            var lines: [MLNPolylineFeature] = []
+            for b in parent.balloons {
+                let here = CLLocationCoordinate2D(latitude: b.latitude, longitude: b.longitude)
+                let p = MLNPointFeature()
+                p.coordinate = here
+                let height = metric ? "\(Int((b.altitude / 1000).rounded())) km" : "\(Int((b.altitude * 3.28084 / 1000).rounded()))k ft"
+                p.attributes = ["kind": 0, "label": b.onGround ? "\(b.serial) · " + String(localized: "down") : "\(b.serial) · \(height)"]
+                points.append(p)
+                guard let land = b.landing, !b.onGround else { continue }
+                let there = CLLocationCoordinate2D(latitude: land.latitude, longitude: land.longitude)
+                let l = MLNPointFeature()
+                l.coordinate = there
+                let when = time.string(from: land.time)
+                l.attributes = ["kind": 1, "label": land.time < Date() ? String(localized: "landed ~\(when)") : String(localized: "lands \(when)")]
+                points.append(l)
+                var c = [here, there]
+                lines.append(MLNPolylineFeature(coordinates: &c, count: 2))
+            }
+            let teal = UIColor.systemTeal
+            if let source = style.source(withIdentifier: "balloons") as? MLNShapeSource,
+               let track = style.source(withIdentifier: "balloon-tracks") as? MLNShapeSource {
+                source.shape = MLNShapeCollectionFeature(shapes: points)
+                track.shape = MLNShapeCollectionFeature(shapes: lines)
+                return
+            }
+            let track = MLNShapeSource(identifier: "balloon-tracks", shapes: lines, options: nil)
+            style.addSource(track)
+            let dash = MLNLineStyleLayer(identifier: "balloon-tracks", source: track)
+            dash.lineColor = NSExpression(forConstantValue: teal)
+            dash.lineWidth = NSExpression(forConstantValue: 2)
+            dash.lineDashPattern = NSExpression(forConstantValue: [2, 2])
+            style.addLayer(dash)
+            let source = MLNShapeSource(identifier: "balloons", features: points, options: nil)
+            style.addSource(source)
+            let dots = MLNCircleStyleLayer(identifier: "balloons", source: source)
+            dots.circleRadius = NSExpression(format: "TERNARY(kind == 1, 9, 6)")
+            dots.circleColor = NSExpression(forConstantValue: teal)
+            dots.circleOpacity = NSExpression(format: "TERNARY(kind == 1, 0.15, 0.9)")
+            dots.circleStrokeColor = NSExpression(forConstantValue: teal)
+            dots.circleStrokeWidth = NSExpression(forConstantValue: 2)
+            style.addLayer(dots)
+            let labels = MLNSymbolStyleLayer(identifier: "balloon-labels", source: source)
+            labels.text = NSExpression(forKeyPath: "label")
+            labels.textFontNames = NSExpression(forConstantValue: ["Noto Sans Regular"])
+            labels.textFontSize = NSExpression(forConstantValue: 11)
+            labels.textOffset = NSExpression(forConstantValue: NSValue(cgVector: CGVector(dx: 0, dy: 1.4)))
+            labels.textColor = NSExpression(forConstantValue: teal)
+            labels.textHaloColor = NSExpression(forConstantValue: parent.dark ? UIColor.black : UIColor.white)
+            labels.textHaloWidth = NSExpression(forConstantValue: 1.5)
+            labels.textOptional = NSExpression(forConstantValue: true)
+            style.addLayer(labels)
+        }
+
         /// APRS stations as purple dots (teal for weather, red in an emergency) with their callsigns.
         func syncAPRS(on view: MLNMapView) {
             guard let style = view.style else { return }
@@ -1463,6 +1537,7 @@ struct MapLibreView: UIViewRepresentable {
                 knownKey = ""
                 aprsKey = ""
                 quakesKey = ""
+                balloonsKey = ""
                 shapesKey = ""
                 navKey = ""
                 terrainSynced = ""
@@ -1476,6 +1551,7 @@ struct MapLibreView: UIViewRepresentable {
                 syncKnown(on: mapView)
                 syncAPRS(on: mapView)
                 syncQuakes(on: mapView)
+                syncBalloons(on: mapView)
                 syncShapes(on: mapView)
                 syncNavigation(on: mapView)
             }

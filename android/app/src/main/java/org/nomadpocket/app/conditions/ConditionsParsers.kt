@@ -299,10 +299,10 @@ class ConditionsFormat(val metric: Boolean) {
         val inches = mm / 25.4
         return if (inches < 0.01) "0 in" else String.format(Locale.US, "%.2f in", inches)
     }
-    /** Height above sea level: "2,510 m up" or "8,240 ft up". */
+    /** Height above sea level, "2,510 m" or "8,240 ft" (the screen adds "up"). */
     fun altitude(m: Double): String {
         val v = if (metric) m else m * 3.28084
-        return "%,d %s up".format(Locale.US, Math.round(v), if (metric) "m" else "ft")
+        return "%,d %s".format(Locale.US, Math.round(v), if (metric) "m" else "ft")
     }
 
     fun distance(km: Double): String {

@@ -393,7 +393,7 @@
  },
  "Mesh": {
   "es": "Malla",
-  "fr": "Maillage"
+  "fr": "Maillée"
  },
  "Ham": {
   "es": "Radioaficionado",
@@ -3090,5 +3090,105 @@
  "FT8": {
   "es": "FT8",
   "fr": "FT8"
+ },
+ "Weather balloons (Conditions)": {
+  "es": "Globos meteorológicos (Condiciones)",
+  "fr": "Ballons météo (Conditions)"
+ },
+ "Update with location on to see weather balloons near you.": {
+  "es": "Actualiza con la ubicación activada para ver los globos meteorológicos cerca de ti.",
+  "fr": "Mettez à jour avec la localisation activée pour voir les ballons météo près de vous."
+ },
+ "Weather alerts, forecast, earthquakes, space weather and weather balloons. Update once, read it with no signal.": {
+  "es": "Alertas meteorológicas, pronóstico, terremotos, clima espacial y globos meteorológicos. Actualiza una vez y consúltalo sin señal.",
+  "fr": "Alertes météo, prévisions, séismes, météo spatiale et ballons météo. Mettez à jour une fois, consultez sans réseau."
+ },
+ "Sources: USGS (earthquakes), US National Weather Service (alerts), Open-Meteo (forecast, CC BY 4.0), NOAA Space Weather Prediction Center, NOAA Weather Radio and SondeHub (weather balloons). All free, no accounts. Alerts, the forecast and weather balloons are asked for your position rounded to about 7 miles; the rest download whole regions and are filtered on this phone.": {
+  "es": "Fuentes: USGS (terremotos), Servicio Meteorológico Nacional de EE. UU. (alertas), Open-Meteo (pronóstico, CC BY 4.0), Centro de Predicción del Clima Espacial de la NOAA, NOAA Weather Radio y SondeHub (globos meteorológicos). Todo gratis, sin cuentas. Para las alertas, el pronóstico y los globos se envía tu posición redondeada a unos 11 km; el resto descarga regiones enteras y se filtra en este teléfono.",
+  "fr": "Sources : USGS (séismes), Service météorologique national des États-Unis (alertes), Open-Meteo (prévisions, CC BY 4.0), Centre de prévision de la météo spatiale de la NOAA, NOAA Weather Radio et SondeHub (ballons météo). Tout est gratuit, sans compte. Pour les alertes, les prévisions et les ballons, votre position est envoyée arrondie à environ 11 km ; le reste télécharge des régions entières, filtrées sur ce téléphone."
+ },
+ "None heard within %@ in the past 6 hours. Weather offices launch them about 6 AM and 6 PM local time.": {
+  "es": "No se ha oído ninguno a menos de %@ en las últimas 6 horas. Los servicios meteorológicos los lanzan hacia las 6 de la mañana y las 6 de la tarde, hora local.",
+  "fr": "Aucun entendu à moins de %@ ces 6 dernières heures. Les services météo les lâchent vers 6 h et 18 h, heure locale."
+ },
+ "Probably landed %@ from you, about %@": {
+  "es": "Probablemente aterrizó a %1$@ de ti, hacia las %2$@",
+  "fr": "A probablement atterri à %1$@ de vous, vers %2$@"
+ },
+ "Predicted to land %@ from you, %@": {
+  "es": "Aterrizaje previsto a %1$@ de ti, %2$@",
+  "fr": "Atterrissage prévu à %1$@ de vous, %2$@"
+ },
+ "Probably landed %1$@ from you, about %2$@": {
+  "es": "Probablemente aterrizó a %1$@ de ti, hacia las %2$@",
+  "fr": "A probablement atterri à %1$@ de vous, vers %2$@"
+ },
+ "Predicted to land %1$@ from you, %2$@": {
+  "es": "Aterrizaje previsto a %1$@ de ti, %2$@",
+  "fr": "Atterrissage prévu à %1$@ de vous, %2$@"
+ },
+ "Radiosondes hung under weather balloons, tracked by volunteers' receivers on SondeHub. Updated %@. A landed sonde can be found and is safe to pick up; it's fine to keep or return.": {
+  "es": "Radiosondas colgadas de globos meteorológicos, seguidas por los receptores de voluntarios en SondeHub. Actualizado %@. Una sonda caída se puede encontrar y es segura de recoger; puedes quedártela o devolverla.",
+  "fr": "Radiosondes suspendues sous des ballons météo, suivies par les récepteurs de bénévoles sur SondeHub. Mis à jour %@. Une sonde tombée peut être retrouvée et ramassée sans danger ; vous pouvez la garder ou la renvoyer."
+ },
+ "on the ground": {
+  "es": "en el suelo",
+  "fr": "au sol"
+ },
+ "falling": {
+  "es": "bajando",
+  "fr": "en descente"
+ },
+ "rising": {
+  "es": "subiendo",
+  "fr": "en montée"
+ },
+ "last heard at %@": {
+  "es": "oído por última vez %@",
+  "fr": "entendu pour la dernière fois %@"
+ },
+ "%@ up": {
+  "es": "a %@ de altura",
+  "fr": "à %@ d'altitude"
+ },
+ "down": {
+  "es": "en tierra",
+  "fr": "au sol"
+ },
+ "landed ~%@": {
+  "es": "aterrizó ~%@",
+  "fr": "atterri ~%@"
+ },
+ "lands %@": {
+  "es": "aterriza %@",
+  "fr": "atterrit %@"
+ },
+ "%@ radio isn't connected": {
+  "es": "La radio %@ no está conectada",
+  "fr": "La radio %@ n'est pas connectée"
+ },
+ "Drive mode hasn't heard from your %@ radio for 5 minutes. Check that it's on, charged and near the phone.": {
+  "es": "El modo conducción no ha recibido nada de tu radio %@ en 5 minutos. Comprueba que esté encendida, cargada y cerca del teléfono.",
+  "fr": "Le mode conduite n'a rien reçu de votre radio %@ depuis 5 minutes. Vérifiez qu'elle est allumée, chargée et près du téléphone."
+ },
+ "Companion": {
+  "es": "Acompañante",
+  "fr": "Compagnon"
+ },
+ "Mesh radio": {
+  "es": "radio de malla",
+  "fr": "radio maillée"
+ },
+ "Companion radio": {
+  "es": "radio acompañante",
+  "fr": "radio compagnon"
+ },
+ "This contact has no key yet. Wait until its radio is heard, then try again.": {
+  "es": "Este contacto aún no tiene clave. Espera a que se oiga su radio y vuelve a intentarlo.",
+  "fr": "Ce contact n'a pas encore de clé. Attendez que sa radio soit entendue, puis réessayez."
+ },
+ "Before using it here, set the radio up once with the setup app or web page from its firmware's makers: set the LoRa region for where you are (in the US, 915 MHz), since a radio with no region will not transmit. A companion radio needs its Companion (Bluetooth) firmware. Keep the default public channel to reach people nearby, or make a private one and share it with your group. Then come back here and tap Find a radio.": {
+  "es": "Antes de usarla aquí, configura la radio una vez con la app o la página web de los creadores de su firmware: elige la región LoRa de donde estés (en EE. UU., 915 MHz), porque una radio sin región no transmite. Una radio acompañante necesita su firmware Companion (Bluetooth). Mantén el canal público predeterminado para hablar con la gente cercana, o crea uno privado y compártelo con tu grupo. Luego vuelve aquí y toca Buscar una radio.",
+  "fr": "Avant de l'utiliser ici, configurez la radio une fois avec l'application ou la page web des créateurs de son firmware : choisissez la région LoRa où vous êtes (aux États-Unis, 915 MHz), car une radio sans région n'émet pas. Une radio compagnon a besoin de son firmware Companion (Bluetooth). Gardez le canal public par défaut pour joindre les personnes proches, ou créez-en un privé et partagez-le avec votre groupe. Puis revenez ici et touchez Trouver une radio."
  }
 }

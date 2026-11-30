@@ -128,6 +128,7 @@ private const val SRC_PINS = "pins"
 private const val SRC_CELLS = "coverage-cells"
 private const val SRC_APRS = "aprs-stations"
 private const val SRC_QUAKES = "quakes"
+private const val SRC_BALLOONS = "balloons"
 private const val SRC_FAVORITES = "favorites"
 private const val SRC_GOTO = "goto-line"
 private const val SRC_AIRCRAFT = "sdr-aircraft"
@@ -145,6 +146,7 @@ fun MapScreen(onCoverageSettings: () -> Unit) {
     var showKnown by remember { mutableStateOf(prefs.getBoolean("showKnown", true)) }
     var showAprs by remember { mutableStateOf(prefs.getBoolean("showAprs", true)) }
     var showQuakes by remember { mutableStateOf(prefs.getBoolean("showQuakes", true)) }
+    var showBalloons by remember { mutableStateOf(prefs.getBoolean("showBalloons", true)) }
     var showShapes by remember { mutableStateOf(prefs.getBoolean("showShapes", true)) }
     var showFavorites by remember { mutableStateOf(prefs.getBoolean("showFavorites", true)) }
     var showSearch by remember { mutableStateOf(false) }
@@ -383,6 +385,9 @@ fun MapScreen(onCoverageSettings: () -> Unit) {
     val conditions by org.nomadpocket.app.conditions.ConditionsStore.state.collectAsState()
     val quakes = if (showQuakes) org.nomadpocket.app.conditions.ConditionsStore.nearbyQuakes(conditions) else emptyList()
     LaunchedEffect(style, quakes) { style?.source(SRC_QUAKES)?.setGeoJson(quakeFeatures(quakes)) }
+    // Weather balloons and their predicted landings (from Conditions), for chasing a landed sonde.
+    val balloons = if (showBalloons) conditions.balloons?.value ?: emptyList() else emptyList()
+    LaunchedEffect(style, balloons) { style?.source(SRC_BALLOONS)?.setGeoJson(balloonFeatures(balloons, System.currentTimeMillis())) }
     // Ham APRS stations heard by the TNC.
     val aprs = if (showAprs && org.nomadpocket.ham.Ham.isInitialized) org.nomadpocket.ham.Ham.service.stations.filter { it.hasPosition } else emptyList()
     LaunchedEffect(style, aprs) { style?.source(SRC_APRS)?.setGeoJson(aprsFeatures(aprs)) }
@@ -446,6 +451,9 @@ fun MapScreen(onCoverageSettings: () -> Unit) {
                         onClick = { showLayers = false; showShapesList = true })
                     CheckItem(tr("Earthquakes (Conditions)"), Icons.Filled.Contactless, showQuakes) {
                         showQuakes = !showQuakes; prefs.edit().putBoolean("showQuakes", showQuakes).apply()
+                    }
+                    CheckItem(tr("Weather balloons (Conditions)"), Icons.Filled.Contactless, showBalloons) {
+                        showBalloons = !showBalloons; prefs.edit().putBoolean("showBalloons", showBalloons).apply()
                     }
                     CheckItem(tr("Ham APRS stations heard"), Icons.Filled.Contactless, showAprs) {
                         showAprs = !showAprs; prefs.edit().putBoolean("showAprs", showAprs).apply()
@@ -618,6 +626,29 @@ private fun nodeFeatures(direct: List<MapNode>, meshKnown: List<MapNode>) =
     }
 })
 
+/** Each balloon where last heard (kind 0), its predicted landing (kind 1) and a line between them. */
+internal fun balloonFeatures(list: List<org.nomadpocket.app.conditions.Balloon>, now: Long): FeatureCollection {
+    val metric = java.util.Locale.getDefault().country !in setOf("US", "LR", "MM")
+    val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
+    val out = mutableListOf<Feature>()
+    for (b in list) {
+        val height = if (metric) "${Math.round(b.altitude / 1000)} km" else "${Math.round(b.altitude * 3.28084 / 1000)}k ft"
+        out += Feature.fromGeometry(Point.fromLngLat(b.longitude, b.latitude)).apply {
+            addNumberProperty("kind", 0)
+            addStringProperty("label", if (b.onGround) "${b.serial} · " + org.nomadpocket.i18n.Language.translate("down") else "${b.serial} · $height")
+        }
+        val land = b.landing ?: continue
+        if (b.onGround) continue
+        out += Feature.fromGeometry(Point.fromLngLat(land.longitude, land.latitude)).apply {
+            addNumberProperty("kind", 1)
+            addStringProperty("label", org.nomadpocket.i18n.Language.translate(if (land.timeMillis < now) "landed ~%@" else "lands %@").replace("%@", time.format(java.util.Date(land.timeMillis))))
+        }
+        out += Feature.fromGeometry(org.maplibre.geojson.LineString.fromLngLats(listOf(
+            Point.fromLngLat(b.longitude, b.latitude), Point.fromLngLat(land.longitude, land.latitude))))
+    }
+    return FeatureCollection.fromFeatures(out)
+}
+
 private fun quakeFeatures(quakes: List<org.nomadpocket.app.conditions.Quake>) = FeatureCollection.fromFeatures(quakes.map { q ->
     Feature.fromGeometry(Point.fromLngLat(q.longitude, q.latitude)).apply {
         addNumberProperty("r", 4 + q.magnitude * 2.2)
@@ -703,7 +734,7 @@ private fun cellOutlineColor(): Expression =
 
 /** Known radios under coverage, under live nodes, under pins. */
 private fun addLayers(style: Style) {
-    listOf(SRC_QUAKES, SRC_KNOWN, SRC_CELLS, SRC_APRS, SRC_NODES, SRC_PINS, SRC_FAVORITES, SRC_GOTO, SRC_ROUTE, SRC_AIRCRAFT, SRC_PATH, SRC_POTA, SRC_NVIS).forEach {
+    listOf(SRC_QUAKES, SRC_BALLOONS, SRC_KNOWN, SRC_CELLS, SRC_APRS, SRC_NODES, SRC_PINS, SRC_FAVORITES, SRC_GOTO, SRC_ROUTE, SRC_AIRCRAFT, SRC_PATH, SRC_POTA, SRC_NVIS).forEach {
         style.addSource(GeoJsonSource(it, FeatureCollection.fromFeatures(emptyList())))
     }
     style.addLayer(CircleLayer(SRC_AIRCRAFT, SRC_AIRCRAFT).withProperties(
@@ -768,6 +799,23 @@ private fun addLayers(style: Style) {
         PropertyFactory.textHaloWidth(1.5f),
         PropertyFactory.textOptional(true),
     ))
+    // Weather balloons: teal dot where last heard, dashed line to a ring at the predicted landing.
+    val teal = android.graphics.Color.rgb(48, 176, 199)
+    style.addLayer(LineLayer("balloon-tracks", SRC_BALLOONS).withProperties(
+        PropertyFactory.lineColor(teal), PropertyFactory.lineWidth(2f), PropertyFactory.lineDasharray(arrayOf(2f, 2f)))
+        .withFilter(Expression.eq(Expression.geometryType(), "LineString")))
+    style.addLayer(CircleLayer(SRC_BALLOONS, SRC_BALLOONS).withProperties(
+        PropertyFactory.circleRadius(Expression.switchCase(eq(get("kind"), literal(1)), literal(9f), literal(6f))),
+        PropertyFactory.circleColor(teal),
+        PropertyFactory.circleOpacity(Expression.switchCase(eq(get("kind"), literal(1)), literal(0.15f), literal(0.9f))),
+        PropertyFactory.circleStrokeColor(teal), PropertyFactory.circleStrokeWidth(2f))
+        .withFilter(Expression.eq(Expression.geometryType(), "Point")))
+    style.addLayer(SymbolLayer("balloon-labels", SRC_BALLOONS).withProperties(
+        PropertyFactory.textField(get("label")), PropertyFactory.textFont(LABEL_FONT), PropertyFactory.textSize(11f),
+        PropertyFactory.textAnchor(org.maplibre.android.style.layers.Property.TEXT_ANCHOR_TOP), PropertyFactory.textOffset(arrayOf(0f, 0.9f)),
+        PropertyFactory.textColor(teal), PropertyFactory.textHaloColor(android.graphics.Color.BLACK),
+        PropertyFactory.textHaloWidth(1.5f), PropertyFactory.textOptional(true))
+        .withFilter(Expression.eq(Expression.geometryType(), "Point")))
     style.addLayer(CircleLayer(SRC_KNOWN, SRC_KNOWN).withProperties(
         PropertyFactory.circleColor(firmwareColor()),
         PropertyFactory.circleRadius(Expression.switchCase(eq(get("big"), literal(1)), literal(6.5f), literal(4f))),

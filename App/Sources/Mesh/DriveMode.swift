@@ -331,8 +331,8 @@ final class DriveMode {
             switch event {
             case .alert?:
                 log?.note("alert: \(name) radio not connected for 5 minutes, so this drive isn't recording it")
-                notify("\(name) radio isn't connected",
-                       "Drive mode hasn't heard from your \(name) radio for 5 minutes. Check that it's on, charged and near the phone.")
+                notify(String(localized: "\(name) radio isn't connected"),
+                       String(localized: "Drive mode hasn't heard from your \(name) radio for 5 minutes. Check that it's on, charged and near the phone."))
             case .back?:
                 log?.note("\(name) radio connected again, recording it")
             case nil:

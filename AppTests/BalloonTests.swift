@@ -37,4 +37,20 @@ final class BalloonTests: XCTestCase {
         XCTAssertThrowsError(try ConditionsParsers.parseSondes(Data("[]".utf8)))
         XCTAssertEqual(try ConditionsParsers.parseSondes(Data("{}".utf8)), [])
     }
+
+    /// The new strings reach Spanish and French (keys exactly as SwiftUI and String(localized:) look them up).
+    func testNewStringsAreTranslated() throws {
+        for (lang, want) in [("es", "La radio %@ no está conectada"), ("fr", "La radio %@ n'est pas connectée")] {
+            let path = try XCTUnwrap(Bundle(for: MeshService.self).path(forResource: lang, ofType: "lproj"), lang)
+            let b = try XCTUnwrap(Bundle(path: path))
+            XCTAssertEqual(b.localizedString(forKey: "%@ radio isn't connected", value: "MISSING", table: nil), want)
+            for key in ["Weather balloons", "Weather balloons (Conditions)", "Probably landed %@ from you, about %@",
+                        "Predicted to land %@ from you, %@", "last heard at %@", "%@ up", "falling", "rising",
+                        "landed ~%@", "lands %@", "Mesh radio", "Companion radio",
+                        "None heard within %@ in the past 6 hours. Weather offices launch them about 6 AM and 6 PM local time."] {
+                XCTAssertNotEqual(b.localizedString(forKey: key, value: "MISSING", table: nil), "MISSING", "\(lang): \(key)")
+            }
+        }
+    }
+
 }

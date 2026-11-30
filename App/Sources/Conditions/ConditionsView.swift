@@ -25,7 +25,7 @@ struct ConditionsCard: View {
                     Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                 }
                 if !store.hasAnything {
-                    Text("Weather alerts, forecast, earthquakes and space weather. Update once, read it with no signal.")
+                    Text("Weather alerts, forecast, earthquakes, space weather and weather balloons. Update once, read it with no signal.")
                         .font(.subheadline).foregroundStyle(.secondary)
                 } else {
                     if let a = store.activeAlerts.first {
@@ -299,10 +299,14 @@ struct ConditionsView: View {
                         if let land = b.landing, !b.onGround {
                             let place = ConditionsParsers.balloonWhere(land.latitude, land.longitude, from: (c.latitude, c.longitude), format: fmt.distance)
                             let time = land.time.formatted(date: .omitted, time: .shortened)
-                            Label(land.time < Date() ? "Probably landed \(place) from you, about \(time)"
-                                                     : "Predicted to land \(place) from you, \(time)",
-                                  systemImage: "arrow.down.to.line")
-                                .font(.caption)
+                            Group {
+                                if land.time < Date() {
+                                    Label("Probably landed \(place) from you, about \(time)", systemImage: "arrow.down.to.line")
+                                } else {
+                                    Label("Predicted to land \(place) from you, \(time)", systemImage: "arrow.down.to.line")
+                                }
+                            }
+                            .font(.caption)
                         }
                     }
                 }
@@ -316,10 +320,11 @@ struct ConditionsView: View {
 
     private func balloonState(_ b: Balloon) -> String {
         var parts = [ConditionsParsers.age(b.heardAt, now: Date())]
-        if b.onGround { parts.append("on the ground") }
+        if b.onGround { parts.append(String(localized: "on the ground")) }
         else {
-            let last = Date().timeIntervalSince(b.heardAt) > 3600 ? "last heard at " : ""
-            parts.append(last + fmt.altitude(b.altitude) + (b.falling ? ", falling" : b.verticalSpeed > 1 ? ", rising" : ""))
+            let height = fmt.altitude(b.altitude)
+            parts.append(Date().timeIntervalSince(b.heardAt) > 3600 ? String(localized: "last heard at \(height)") : height)
+            if b.falling { parts.append(String(localized: "falling")) } else if b.verticalSpeed > 1 { parts.append(String(localized: "rising")) }
         }
         if let f = b.frequencyMHz { parts.append(String(format: "%.3f MHz", f)) }
         return parts.joined(separator: " · ")

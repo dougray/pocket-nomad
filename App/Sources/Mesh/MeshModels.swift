@@ -24,8 +24,8 @@ enum MeshFirmware: String, Codable, CaseIterable, Comparable, Sendable {
 
     var displayName: String {
         switch self {
-        case .meshtastic: RadioNaming.neutral ? "Mesh" : "Meshtastic"
-        case .meshcore: RadioNaming.neutral ? "Companion" : "MeshCore"
+        case .meshtastic: RadioNaming.neutral ? String(localized: "Mesh") : "Meshtastic"
+        case .meshcore: RadioNaming.neutral ? String(localized: "Companion") : "MeshCore"
         }
     }
 
@@ -291,7 +291,7 @@ enum RadioNaming {
     }()
 
     /// `brand` normally, `neutralText` in a neutral build.
-    static func pick(_ brand: String, _ neutralText: String) -> String { neutral ? neutralText : brand }
+    static func pick(_ brand: String, _ neutralText: String) -> String { neutral ? String(localized: String.LocalizationValue(neutralText)) : brand }
 
     /// A localized UI string, with the project names swapped out in a neutral build.
     static func ui(_ english: String) -> String {
@@ -312,8 +312,9 @@ enum RadioNaming {
     static func scrub(_ text: String) -> String {
         var t = text
         // Whole words only: web addresses and file names (meshtastic.org, map.meshcore.io) stay.
-        for (a, b) in [("Meshtastic", "Mesh radio"), ("MeshCore", "Companion radio"),
-                       ("meshtastic", "mesh radio"), ("meshcore", "companion radio")] {
+        let mesh = String(localized: "Mesh radio"), companion = String(localized: "Companion radio")
+        for (a, b) in [("Meshtastic", mesh), ("MeshCore", companion),
+                       ("meshtastic", mesh.lowercased()), ("meshcore", companion.lowercased())] {
             t = t.replacingOccurrences(of: #"(?<![\w/@.-])"# + a + #"(?![\w/@-]|\.\w)"#, with: b, options: .regularExpression)
         }
         for (a, b) in [("radio radios", "radios"), ("radio radio", "radio"), ("Radio radio", "Radio")] {

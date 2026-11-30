@@ -143,13 +143,14 @@ class DriveModeService : Service() {
         if (missing.isEmpty()) { nm.cancel(MISSING_ALERT_ID); return }
         if (added.isEmpty()) return
         val names = missing.joinToString(" and ") { it.displayName }
-        val text = "Drive mode hasn't heard from your $names radio for 5 minutes. Check that it's on, charged and near the phone."
+        val tr = org.nomadpocket.i18n.Language::translate
+        val text = tr("Drive mode hasn't heard from your %@ radio for 5 minutes. Check that it's on, charged and near the phone.").replace("%@", names)
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
             PendingIntent.getActivity(this, 4, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         val alert = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
             .setSmallIcon(R.drawable.mesh_ic_drive)
-            .setContentTitle("$names radio isn't connected")
+            .setContentTitle(tr("%@ radio isn't connected").replace("%@", names))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
