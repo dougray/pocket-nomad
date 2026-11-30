@@ -814,6 +814,10 @@ object GeneratedTranslations {
         "WNW" to "ONO",
         "NW" to "NO",
         "NNW" to "NNO",
+        "Rises %@, peaks %@° to the %@, sets %@" to "Sale por el %@, culmina a %@° hacia el %@, se pone por el %@",
+        "%@ · %@ min · peaks %@°" to "%@ · %@ min · culmina a %@°",
+        "overhead now" to "pasando ahora",
+        "in %@" to "en %@",
     )
     val fr: Map<String, String> = mapOf(
         "Watching" to "Surveillés",
@@ -1625,5 +1629,9 @@ object GeneratedTranslations {
         "WNW" to "ONO",
         "NW" to "NO",
         "NNW" to "NNO",
+        "Rises %@, peaks %@° to the %@, sets %@" to "Se lève au %@, culmine à %@° vers le %@, se couche au %@",
+        "%@ · %@ min · peaks %@°" to "%@ · %@ min · culmine à %@°",
+        "overhead now" to "au-dessus maintenant",
+        "in %@" to "dans %@",
     )
 }

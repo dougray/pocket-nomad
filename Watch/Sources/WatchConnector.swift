@@ -47,13 +47,9 @@ final class WatchConnector: NSObject {
             return WatchRelay.Response(ok: false, detail: "Could not prepare the request.")
         }
         let response: WatchRelay.Response = await withCheckedContinuation { continuation in
-            session.sendMessage(message, replyHandler: { reply in
-                let decoded = (try? WatchRelay.decode(WatchRelay.Response.self, from: reply))
-                    ?? WatchRelay.Response(ok: false, detail: "The phone sent an unreadable reply.")
-                continuation.resume(returning: decoded)
-            }, errorHandler: { error in
-                continuation.resume(returning: WatchRelay.Response(ok: false, detail: error.localizedDescription))
-            })
+            // Not inline closures: see WatchRelay.replyHandlers.
+            let handlers = WatchRelay.replyHandlers { continuation.resume(returning: $0) }
+            session.sendMessage(message, replyHandler: handlers.reply, errorHandler: handlers.error)
         }
         if let s = response.status { status = s; updated = Date() }
         return response

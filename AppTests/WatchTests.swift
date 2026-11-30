@@ -135,3 +135,40 @@ final class WatchTests: XCTestCase {
         XCTAssertFalse(sos.ok)
     }
 }
+
+/// WatchConnectivity calls sendMessage's handlers on its own background queue. In 0.9.10 they
+/// inherited main-actor isolation and Swift 6 trapped, so the watch app crashed whenever the
+/// phone answered. The handlers now come from WatchRelay.replyHandlers; these call them off the
+/// main thread from main-actor code, the way the watch does.
+final class WatchReplyHandlerTests: XCTestCase {
+    @MainActor
+    func testReplyHandlerRunsOnABackgroundQueue() async {
+        let response: WatchRelay.Response = await withCheckedContinuation { continuation in
+            let reply = WatchRelay.replyHandlers { continuation.resume(returning: $0) }.reply
+            DispatchQueue.global().async {
+                reply((try? WatchRelay.encode(WatchRelay.Response(ok: true, detail: "from the phone"))) ?? [:])
+            }
+        }
+        XCTAssertTrue(response.ok)
+        XCTAssertEqual(response.detail, "from the phone")
+    }
+
+    @MainActor
+    func testErrorHandlerRunsOnABackgroundQueue() async {
+        let response: WatchRelay.Response = await withCheckedContinuation { continuation in
+            let fail = WatchRelay.replyHandlers { continuation.resume(returning: $0) }.error
+            DispatchQueue.global().async { fail(URLError(.timedOut)) }
+        }
+        XCTAssertFalse(response.ok)
+    }
+
+    @MainActor
+    func testUnreadableReplyIsReported() async {
+        let response: WatchRelay.Response = await withCheckedContinuation { continuation in
+            let reply = WatchRelay.replyHandlers { continuation.resume(returning: $0) }.reply
+            DispatchQueue.global().async { reply(["junk": 1]) }
+        }
+        XCTAssertFalse(response.ok)
+        XCTAssertEqual(response.detail, "The phone sent an unreadable reply.")
+    }
+}

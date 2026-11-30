@@ -73,6 +73,23 @@ enum WatchRelay {
 
     enum RelayError: Error { case missingPayload }
 
+    /// The reply and error handlers for `WCSession.sendMessage`. WatchConnectivity calls them on
+    /// its own background queue, so they must not be actor-isolated. Written inline inside the
+    /// watch's main-actor code they inherit main-actor isolation, and Swift 6 traps when they run
+    /// (the 0.9.10 watch crash whenever the phone answered). Built here, they are `@Sendable`
+    /// and belong to no actor.
+    nonisolated static func replyHandlers(_ done: @escaping @Sendable (Response) -> Void)
+        -> (reply: @Sendable ([String: Any]) -> Void, error: @Sendable (any Error) -> Void) {
+        let reply: @Sendable ([String: Any]) -> Void = { message in
+            done((try? decode(Response.self, from: message))
+                 ?? Response(ok: false, detail: "The phone sent an unreadable reply."))
+        }
+        let error: @Sendable (any Error) -> Void = { error in
+            done(Response(ok: false, detail: error.localizedDescription))
+        }
+        return (reply, error)
+    }
+
     /// "Meshtastic" or "MeshCore" for a network's raw name.
     static func networkName(_ network: String?) -> String? {
         switch network {

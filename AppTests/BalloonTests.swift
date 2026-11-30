@@ -64,6 +64,15 @@ final class BalloonTests: XCTestCase {
                 XCTAssertNotEqual(b.localizedString(forKey: key, value: "MISSING", table: nil), "MISSING", "\(lang): \(key)")
             }
         }
+        for (lang, rises) in [("es", "Sale por el %@, culmina a %@° hacia el %@, se pone por el %@"),
+                              ("fr", "Se lève au %@, culmine à %@° vers le %@, se couche au %@")] {
+            let path = try XCTUnwrap(Bundle(for: MeshService.self).path(forResource: lang, ofType: "lproj"), lang)
+            let b = try XCTUnwrap(Bundle(path: path))
+            XCTAssertEqual(b.localizedString(forKey: "Rises %@, peaks %@° to the %@, sets %@", value: "MISSING", table: nil), rises)
+            for key in ["%@ · %@ min · peaks %@°", "overhead now", "in %@"] {
+                XCTAssertNotEqual(b.localizedString(forKey: key, value: "MISSING", table: nil), "MISSING", "\(lang): \(key)")
+            }
+        }
         XCTAssertEqual(LocalizedUnits.age(seconds: 3 * 3600 + 5), "3 h ago")
         XCTAssertEqual(LocalizedUnits.age(seconds: 30), "just now")
         XCTAssertEqual(CoordinateFormat.cardinal(225), "SW")

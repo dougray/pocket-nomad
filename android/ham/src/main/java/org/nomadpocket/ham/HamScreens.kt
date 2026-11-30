@@ -842,10 +842,10 @@ private fun SatellitesScreen(back: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(p.name, Modifier.weight(1f), fontWeight = FontWeight.Bold)
                 val overhead = p.inProgress || p.startMillis <= now
-                Text(if (overhead) "overhead now" else "in " + SatelliteMath.countdown((p.startMillis - now) / 1000.0), fontWeight = FontWeight.SemiBold,
+                Text(if (overhead) tr("overhead now") else SatelliteMath.fill(tr("in %@"), SatelliteMath.countdown((p.startMillis - now) / 1000.0)), fontWeight = FontWeight.SemiBold,
                     color = if (overhead) MeshColors.ok else MeshColors.accent)
             }
-            Text("${dateFmt.format(Date(p.startMillis))} · ${(p.durationSeconds / 60).toInt()} min · peaks ${Math.round(p.maxElevation)}°", fontSize = 14.sp)
+            Text(SatelliteMath.fill(tr("%@ · %@ min · peaks %@°"), dateFmt.format(Date(p.startMillis)), "${(p.durationSeconds / 60).toInt()}", "${Math.round(p.maxElevation)}"), fontSize = 14.sp)
             Text(SatelliteMath.describe(p), fontSize = 12.sp, color = MeshColors.secondary)
         }
     }

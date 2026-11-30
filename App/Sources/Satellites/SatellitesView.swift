@@ -94,10 +94,13 @@ struct SatellitesView: View {
             HStack {
                 Text(p.name).font(.headline)
                 Spacer()
-                Text(p.inProgress || p.start <= Date() ? "overhead now" : "in \(Self.countdown(p.start.timeIntervalSinceNow))")
+                Text(p.inProgress || p.start <= Date()
+                     ? LocalizedUnits.text("overhead now")
+                     : String(format: LocalizedUnits.text("in %@"), Self.countdown(p.start.timeIntervalSinceNow)))
                     .font(.subheadline.weight(.semibold)).foregroundStyle(p.start <= Date() ? MeshUI.ok : Theme.accent)
             }
-            Text("\(p.start.formatted(date: .abbreviated, time: .shortened)) · \(Int(p.duration / 60)) min · peaks \(Int(p.maxElevation.rounded()))°")
+            Text(String(format: LocalizedUnits.text("%@ · %@ min · peaks %@°"),
+                        p.start.formatted(date: .abbreviated, time: .shortened), "\(Int(p.duration / 60))", "\(Int(p.maxElevation.rounded()))"))
                 .font(.subheadline)
             Text(SatelliteMath.describe(p)).font(.caption).foregroundStyle(.secondary)
         }

@@ -1,0 +1,1 @@
+New: antenna length and solar node power calculators in Survive > Tools, plus two radio guides (Antennas for Your Radios, Solar Mesh Node) including reusing a solar light's battery and panel. Also spectrum, JS8 list and aircraft from a dongle in your phone. Beta: tell us what breaks.

@@ -138,11 +138,12 @@ enum SatelliteMath {
 
     /// "Rises NW, peaks 62° to the S, sets ESE".
     static func describe(_ p: SatellitePass) -> String {
-        "Rises \(compass(p.startAzimuth)), peaks \(Int(p.maxElevation.rounded()))° to the \(compass(p.peakAzimuth)), sets \(compass(p.endAzimuth))"
+        String(format: LocalizedUnits.text("Rises %@, peaks %@° to the %@, sets %@"),
+               compass(p.startAzimuth), "\(Int(p.maxElevation.rounded()))", compass(p.peakAzimuth), compass(p.endAzimuth))
     }
 
     static func compass(_ az: Double) -> String {
         let names = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
-        return names[Int((az.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360) / 22.5 + 0.5) % 16]
+        return LocalizedUnits.compass(names[Int((az.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360) / 22.5 + 0.5) % 16])
     }
 }

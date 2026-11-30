@@ -1,0 +1,1 @@
+New: Power and Health for Meshtastic radios (battery and voltage history, a Watching list, and alerts when a watched radio goes quiet or runs low, for solar nodes). Plus listening to a radio's audio (APRS, weather alerts, FT8). Beta: tell us what breaks.

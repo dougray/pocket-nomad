@@ -15,6 +15,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
+import org.nomadpocket.i18n.Language
 import org.nomadpocket.i18n.LocalizedUnits
 
 data class Observer(val latitude: Double, val longitude: Double, val altitudeMetres: Double = 0.0)
@@ -115,11 +116,19 @@ object SatelliteMath {
     }
 
     fun describe(p: SatellitePass) =
-        "Rises ${compass(p.startAzimuth)}, peaks ${Math.round(p.maxElevation)}° to the ${compass(p.peakAzimuth)}, sets ${compass(p.endAzimuth)}"
+        fill(Language.translate("Rises %@, peaks %@° to the %@, sets %@"),
+             compass(p.startAzimuth), "${Math.round(p.maxElevation)}", compass(p.peakAzimuth), compass(p.endAzimuth))
+
+    /** Puts values into a translated "%@" template, in order. */
+    fun fill(template: String, vararg values: String): String {
+        var out = template
+        for (v in values) out = out.replaceFirst("%@", v)
+        return out
+    }
 
     fun compass(az: Double): String {
         val names = listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
-        return names[((((az % 360) + 360) % 360) / 22.5 + 0.5).toInt() % 16]
+        return LocalizedUnits.compass(names[((((az % 360) + 360) % 360) / 22.5 + 0.5).toInt() % 16])
     }
 
     /** "5 min", "3 h 2 min", "2 d 5 h". */

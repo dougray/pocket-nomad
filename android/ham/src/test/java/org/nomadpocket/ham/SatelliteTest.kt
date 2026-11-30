@@ -114,4 +114,11 @@ class SatelliteTest {
         assertEquals("2 d 5 h", SatelliteMath.countdown(2 * 86400.0 + 5 * 3600)); assertEquals("0 min", SatelliteMath.countdown(-5.0))
         assertNotNull(p.id)
     }
+
+    @Test fun passSentenceFillsInOrder() {
+        assertEquals("Rises NW, peaks 62° to the S, sets ESE",
+            SatelliteMath.fill("Rises %@, peaks %@° to the %@, sets %@", "NW", "62", "S", "ESE"))
+        assertEquals("Sale por el NO, culmina a 62° hacia el S, se pone por el ESE",
+            SatelliteMath.fill(org.nomadpocket.i18n.GeneratedTranslations.es.getValue("Rises %@, peaks %@° to the %@, sets %@"), "NO", "62", "S", "ESE"))
+    }
 }

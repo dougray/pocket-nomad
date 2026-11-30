@@ -808,3 +808,7 @@
 "WNW" = "ONO";
 "NW" = "NO";
 "NNW" = "NNO";
+"Rises %@, peaks %@° to the %@, sets %@" = "Sale por el %@, culmina a %@° hacia el %@, se pone por el %@";
+"%@ · %@ min · peaks %@°" = "%@ · %@ min · culmina a %@°";
+"overhead now" = "pasando ahora";
+"in %@" = "en %@";

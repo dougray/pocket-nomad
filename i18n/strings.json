@@ -3234,5 +3234,21 @@
  "NNW": {
   "es": "NNO",
   "fr": "NNO"
+ },
+ "Rises %@, peaks %@° to the %@, sets %@": {
+  "es": "Sale por el %@, culmina a %@° hacia el %@, se pone por el %@",
+  "fr": "Se lève au %@, culmine à %@° vers le %@, se couche au %@"
+ },
+ "%@ · %@ min · peaks %@°": {
+  "es": "%@ · %@ min · culmina a %@°",
+  "fr": "%@ · %@ min · culmine à %@°"
+ },
+ "overhead now": {
+  "es": "pasando ahora",
+  "fr": "au-dessus maintenant"
+ },
+ "in %@": {
+  "es": "en %@",
+  "fr": "dans %@"
  }
 }

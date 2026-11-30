@@ -1,0 +1,1 @@
+New: weather balloons in Conditions. See radiosondes near you from SondeHub's free tracker: how far and which way, height, rising or falling, and where they're predicted to land. Drive logs now note whether you were moving and the app's memory, to track down radio dropouts. Beta: tell us what breaks.

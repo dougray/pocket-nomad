@@ -1,0 +1,1 @@
+New: weather satellite pictures and several dongles from an SDR box, spectrum view, JS8 message list, aircraft and spectrum from a dongle plugged into your phone (with the free Rtl-sdr driver app). Beta: tell us what breaks.

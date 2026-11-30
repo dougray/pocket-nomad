@@ -1,0 +1,1 @@
+New: weather satellite pictures from an SDR box (NOAA passes become pictures on your phone over Wi-Fi), several dongles on one box, a dongle picker. Clearer Spanish/French search radius. Beta: tell us what breaks.
