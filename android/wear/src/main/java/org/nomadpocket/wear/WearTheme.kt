@@ -13,6 +13,7 @@ object WearBrand {
     val danger = Color(0xFFF24236)
     val card = Color(0xFF242424)
     val secondaryText = Color(0xFFA9ADB3)
+    val ok = Color(0xFF34C759)
 }
 
 private val Colors = ColorScheme(

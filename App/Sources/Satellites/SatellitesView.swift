@@ -48,9 +48,9 @@ struct SatellitesView: View {
         Section {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(store.updating ? "Updating…" : (store.fetchedAt.map { "Orbit data \(ConditionsParsers.age($0, now: Date()))" } ?? "No orbit data yet")).font(.headline)
+                    Text(store.updating ? LocalizedUnits.text("Updating…") : (store.fetchedAt.map { String(format: LocalizedUnits.text("Orbit data %@"), ConditionsParsers.age($0, now: Date())) } ?? LocalizedUnits.text("No orbit data yet"))).font(.headline)
                     if let days = store.orbitAgeDays, days > 10 {
-                        Label("Over \(Int(days)) days old: passes may be off by minutes. Update when you can.", systemImage: "exclamationmark.triangle.fill")
+                        Label(String(format: LocalizedUnits.text("Over %@ days old: passes may be off by minutes. Update when you can."), "\(Int(days))"), systemImage: "exclamationmark.triangle.fill")
                             .font(.caption).foregroundStyle(MeshUI.warn)
                     } else {
                         Text("Needs a connection once; then it works with no signal.").font(.caption).foregroundStyle(.secondary)
@@ -69,7 +69,7 @@ struct SatellitesView: View {
             if let next = store.passes.first(where: { $0.noradID == SatelliteStore.issID }) {
                 passRow(next)
             } else if store.favorites.contains(SatelliteStore.issID) {
-                Text(store.computing ? "Working it out…" : "No passes above 10° in the next 48 hours.").font(.subheadline).foregroundStyle(.secondary)
+                Text(store.computing ? LocalizedUnits.text("Working it out…") : LocalizedUnits.text("No passes above 10° in the next 48 hours.")).font(.subheadline).foregroundStyle(.secondary)
             } else {
                 Button("Follow the space station") { store.toggleFavorite(SatelliteStore.issID); Task { await store.computePasses() } }
             }
@@ -84,7 +84,7 @@ struct SatellitesView: View {
     private var passesSection: some View {
         Section("Next passes") {
             if store.favorites.isEmpty { Text("Star satellites below to follow them.").font(.subheadline).foregroundStyle(.secondary) }
-            else if store.passes.isEmpty { Text(store.computing ? "Working it out…" : "No passes above 10° in the next 48 hours.").font(.subheadline).foregroundStyle(.secondary) }
+            else if store.passes.isEmpty { Text(store.computing ? LocalizedUnits.text("Working it out…") : LocalizedUnits.text("No passes above 10° in the next 48 hours.")).font(.subheadline).foregroundStyle(.secondary) }
             ForEach(store.passes.prefix(20)) { passRow($0) }
         }
     }
@@ -108,7 +108,7 @@ struct SatellitesView: View {
 
     private var allSection: some View {
         Section {
-            DisclosureGroup("All satellites (\(store.satellites.count))", isExpanded: $showAll) {
+            DisclosureGroup(String(format: LocalizedUnits.text("All satellites (%@)"), "\(store.satellites.count)"), isExpanded: $showAll) {
                 TextField("Search", text: $search).textFieldStyle(.roundedBorder)
                 ForEach(store.satellites.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }) { s in
                     HStack {
@@ -131,6 +131,6 @@ struct SatellitesView: View {
         let m = Int(max(0, seconds) / 60)
         if m < 60 { return "\(m) min" }
         if m < 1440 { return "\(m / 60) h \(m % 60) min" }
-        return "\(m / 1440) d \((m % 1440) / 60) h"
+        return String(format: LocalizedUnits.text("%@ d %@ h"), "\(m / 1440)", "\((m % 1440) / 60)")
     }
 }

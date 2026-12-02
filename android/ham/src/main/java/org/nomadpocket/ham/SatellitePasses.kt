@@ -137,7 +137,7 @@ object SatelliteMath {
         return when {
             m < 60 -> "$m min"
             m < 1440 -> "${m / 60} h ${m % 60} min"
-            else -> "${m / 1440} d ${(m % 1440) / 60} h"
+            else -> fill(Language.translate("%@ d %@ h"), "${m / 1440}", "${(m % 1440) / 60}")
         }
     }
 

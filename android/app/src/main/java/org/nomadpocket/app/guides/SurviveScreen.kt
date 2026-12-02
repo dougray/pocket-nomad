@@ -1,6 +1,7 @@
 package org.nomadpocket.app.guides
 
 import org.nomadpocket.i18n.tr
+import org.nomadpocket.i18n.trf
 
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -163,7 +164,7 @@ private fun SurviveHome(library: GuideLibrary, onGuide: (Guide) -> Unit, onCateg
                 }
                 Row(Modifier.clickable { onCategory(ALL_EMERGENCIES) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.List, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
-                    Text(" All emergencies (${library.urgent.size})", color = accent, fontWeight = FontWeight.SemiBold)
+                    Text(" " + trf("All emergencies (%@)", "${library.urgent.size}"), color = accent, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -218,7 +219,7 @@ private fun ToolTile(tool: ToolKind, modifier: Modifier, onClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
     ) {
         Icon(Symbols.icon(tool.symbol), contentDescription = null, tint = Brand.amber, modifier = Modifier.size(30.dp))
-        Text(tool.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(tr(tool.title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

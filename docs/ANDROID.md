@@ -463,11 +463,12 @@ a port of the Apple Watch app (`Watch/`) in Compose for Wear OS (Material 3).
 
 | Screen | What it does |
 |---|---|
-| Home | Big red SOS button, Compass, First aid, and a line saying mesh SOS/messages need a phone link that comes later |
+| Home | Big red SOS button, Compass, First aid, Checklists, and a line saying mesh SOS/messages need a phone link that comes later |
 | SOS | Full-screen white flashes in the Morse SOS rhythm (150 ms unit, from `:core` `Morse.timeline`), a buzz on each flash, screen kept on at full brightness; tap or swipe right to stop |
 | Compass | Turning dial and heading (true north once there is a fix, else magnetic, and it says which), then position in decimal, MGRS, DMS, altitude and accuracy from the watch's own `LocationManager`. With no fix it says so (no permission, no GPS chip, or still searching) and marks a fix older than 2 minutes |
 | First aid | The urgent guides grouped by category, each with its "Do this now" steps and red callouts, extracted from the same `App/Resources/Guides` HTML as the Apple Watch (`:core` `FirstAidSteps`, a port of `Shared/FirstAidSteps.swift`). Lists scroll with the crown or bezel |
 | SOS tile | One-tap SOS from the tile carousel (`SosTileService`, static layout) |
+| Checklists | The same bundled lists as the phones (`Guides/checklists.json`), ticked on the watch and saved there (`:core` `Checklists`). Not synced with the phone: that needs the same Play-Services-free phone link as mesh SOS (the Apple Watch syncs through WatchConnectivity) |
 
 **Build, test, install on a watch:**
 

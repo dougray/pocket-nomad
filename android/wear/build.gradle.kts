@@ -36,7 +36,7 @@ abstract class NameApkTask : DefaultTask() {
 }
 
 /**
- * Copies index.json and the urgent guides from App/Resources/Guides into the APK's
+ * Copies index.json, checklists.json and the guides from App/Resources/Guides into the APK's
  * assets at build time, like the Apple Watch target does, so the watch shows the
  * same "Do this now" steps as the phones and nothing is duplicated in git.
  */
@@ -55,7 +55,7 @@ abstract class CopyGuidesTask : DefaultTask() {
     fun copy() {
         fs.sync {
             from(guides) {
-                include("index.json", "**/*.html")
+                include("index.json", "checklists.json", "**/*.html")
             }
             into(outputDir.dir("Guides"))
         }

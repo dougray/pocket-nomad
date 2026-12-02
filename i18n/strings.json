@@ -3250,5 +3250,89 @@
  "in %@": {
   "es": "en %@",
   "fr": "dans %@"
+ },
+ "Updating…": {
+  "es": "Actualizando…",
+  "fr": "Mise à jour…"
+ },
+ "Orbit data %@": {
+  "es": "Datos de órbita %@",
+  "fr": "Données d'orbite %@"
+ },
+ "No orbit data yet": {
+  "es": "Aún no hay datos de órbita",
+  "fr": "Pas encore de données d'orbite"
+ },
+ "Over %@ days old: passes may be off by minutes. Update when you can.": {
+  "es": "Con más de %@ días: los pasos pueden desviarse unos minutos. Actualiza cuando puedas.",
+  "fr": "Plus de %@ jours : les passages peuvent être décalés de quelques minutes. Mettez à jour dès que possible."
+ },
+ "Working it out…": {
+  "es": "Calculando…",
+  "fr": "Calcul en cours…"
+ },
+ "No passes above 10° in the next 48 hours.": {
+  "es": "No hay pasos por encima de 10° en las próximas 48 horas.",
+  "fr": "Aucun passage au-dessus de 10° dans les prochaines 48 heures."
+ },
+ "All satellites (%@)": {
+  "es": "Todos los satélites (%@)",
+  "fr": "Tous les satellites (%@)"
+ },
+ "hide": {
+  "es": "ocultar",
+  "fr": "masquer"
+ },
+ "show": {
+  "es": "mostrar",
+  "fr": "afficher"
+ },
+ "%@ d %@ h": {
+  "es": "%@ d %@ h",
+  "fr": "%@ j %@ h"
+ },
+ "Clinical review": {
+  "es": "Revisión clínica",
+  "fr": "Relecture clinique"
+ },
+ "The first-aid guides were reviewed by %@ on %@.": {
+  "es": "Las guías de primeros auxilios las revisó %@ el %@.",
+  "fr": "Les guides de premiers secours ont été relus par %@ le %@."
+ },
+ "Not yet reviewed by a licensed clinician. The first-aid guides were checked against published guidelines (2024 American Heart Association and Red Cross first aid, 2025 CPR).": {
+  "es": "Aún no las ha revisado un profesional sanitario titulado. Las guías de primeros auxilios se contrastaron con las directrices publicadas (primeros auxilios 2024 de la American Heart Association y la Cruz Roja, RCP 2025).",
+  "fr": "Pas encore relu par un professionnel de santé diplômé. Les guides de premiers secours ont été vérifiés par rapport aux recommandations publiées (premiers secours 2024 de l'American Heart Association et de la Croix-Rouge, RCP 2025)."
+ },
+ "Compass & Position": {
+  "es": "Brújula y posición",
+  "fr": "Boussole et position"
+ },
+ "All emergencies (%lld)": {
+  "es": "Todas las emergencias (%lld)",
+  "fr": "Toutes les urgences (%lld)"
+ },
+ "All emergencies (%@)": {
+  "es": "Todas las emergencias (%@)",
+  "fr": "Toutes les urgences (%@)"
+ },
+ "Next 24 h: %@ to %@, rain %@, gusts %@": {
+  "es": "Próximas 24 h: de %@ a %@, lluvia %@, ráfagas %@",
+  "fr": "Prochaines 24 h : de %@ à %@, pluie %@, rafales %@"
+ },
+ "M%@ quake %@": {
+  "es": "Terremoto M%@ %@",
+  "fr": "Séisme M%@ %@"
+ },
+ "Earthquake radius: %@": {
+  "es": "Radio de terremotos: %@",
+  "fr": "Rayon des séismes : %@"
+ },
+ "Smallest earthquake: M%@": {
+  "es": "Terremoto más pequeño: M%@",
+  "fr": "Plus petit séisme : M%@"
+ },
+ "Not available": {
+  "es": "No disponible",
+  "fr": "Non disponible"
  }
 }

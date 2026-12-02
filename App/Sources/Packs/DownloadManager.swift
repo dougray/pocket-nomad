@@ -40,11 +40,31 @@ final class DownloadManager {
                 for (name, title) in found where self.active[name] == nil { self.active[name] = Active(id: name, title: title) }
             }
         }
+        sweepIfIdle()
+    }
+
+    /// Deletes partial downloads that nothing can resume, but only when no download is running
+    /// (a running download's partial file isn't recorded anywhere yet).
+    func sweepIfIdle() {
+        session.getAllTasks { tasks in
+            guard tasks.allSatisfy({ $0.state == .completed }) else { return }
+            Task.detached(priority: .utility) {
+                let freed = DownloadCleanup.sweep()
+                if freed > 0 { print("DownloadCleanup: freed \(freed / 1_000_000) MB of abandoned partial downloads") }
+            }
+        }
     }
 
     func start(_ item: CatalogItem) {
         guard active[item.fileName] == nil else { return }
-        let task = session.downloadTask(with: item.url)
+        // Continue a download that stopped part way instead of starting over (and orphaning its partial file).
+        let task: URLSessionDownloadTask
+        if let resume = DownloadCleanup.usableResumeData(for: item.fileName) {
+            task = session.downloadTask(withResumeData: resume)
+            DownloadCleanup.discardResumeData(for: item.fileName)
+        } else {
+            task = session.downloadTask(with: item.url)
+        }
         task.taskDescription = item.fileName
         task.countOfBytesClientExpectsToReceive = item.size
         active[item.fileName] = Active(id: item.fileName, title: item.title, expected: item.size)
@@ -55,6 +75,7 @@ final class DownloadManager {
         session.getAllTasks { tasks in
             tasks.filter { $0.taskDescription == fileName }.forEach { $0.cancel() }
         }
+        DownloadCleanup.discardResumeData(for: fileName)
         active[fileName] = nil
     }
 
@@ -71,6 +92,7 @@ final class DownloadManager {
         active[name] = nil
         if let error { lastError = error }
         Task { await ContentStore.shared.refresh() }
+        sweepIfIdle()
     }
 
     fileprivate func eventsDone() {
@@ -94,6 +116,7 @@ final class DownloadManager {
                 do {
                     try? FileManager.default.removeItem(at: dest)
                     try FileManager.default.moveItem(at: location, to: dest)
+                    DownloadCleanup.discardResumeData(for: name)
                 } catch let e {
                     error = "Couldn't save \(name): \(e.localizedDescription)"
                 }
@@ -106,6 +129,12 @@ final class DownloadManager {
         func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
             guard let error, let name = task.taskDescription else { return }
             let cancelled = (error as? URLError)?.code == .cancelled
+            // Keep iOS's resume data so the next try continues from here; without it the partial file is orphaned.
+            if let resume = (error as NSError).userInfo[NSURLSessionDownloadTaskResumeData] as? Data {
+                DownloadCleanup.saveResumeData(resume, for: name)
+            } else if cancelled {
+                DownloadCleanup.discardResumeData(for: name)
+            }
             Task { @MainActor in DownloadManager.shared.finished(name, error: cancelled ? nil : "Download of \(name) stopped: \(error.localizedDescription)") }
         }
 

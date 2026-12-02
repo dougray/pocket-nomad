@@ -17,9 +17,9 @@ import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 
 /**
- * The watch app: Home, SOS, Compass and First aid, with swipe-to-go-back.
+ * The watch app: Home, SOS, Compass, First aid and Checklists, with swipe-to-go-back.
  *
- * Opens straight to a screen with `-e screen sos|compass|firstaid|guide:<id>`
+ * Opens straight to a screen with `-e screen sos|compass|firstaid|guide:<id>|checklists|checklist:<id>`
  * (the SOS tile uses `sos`; `adb shell am start` uses the rest for screenshots).
  */
 class MainActivity : ComponentActivity() {
@@ -55,6 +55,8 @@ internal fun routesFor(screen: String?): List<String> = when {
     screen == "compass" || screen == "position" -> listOf(Route.COMPASS)
     screen == "firstaid" -> listOf(Route.FIRST_AID)
     screen.startsWith("guide:") -> listOf(Route.FIRST_AID, Route.guide(screen.removePrefix("guide:")))
+    screen == "checklists" -> listOf(Route.CHECKLISTS)
+    screen.startsWith("checklist:") -> listOf(Route.CHECKLISTS, Route.checklist(screen.removePrefix("checklist:")))
     else -> emptyList()
 }
 
@@ -65,6 +67,9 @@ internal object Route {
     const val FIRST_AID = "firstaid"
     const val GUIDE = "guide/{id}"
     fun guide(id: String) = "guide/$id"
+    const val CHECKLISTS = "checklists"
+    const val CHECKLIST = "checklist/{id}"
+    fun checklist(id: String) = "checklist/$id"
 }
 
 @Composable
@@ -72,6 +77,7 @@ private fun WearApp(launchScreen: String?, consumed: () -> Unit) {
     val nav = rememberSwipeDismissableNavController()
     val context = LocalContext.current
     val cards = remember { FirstAidLibrary.cards(context) }
+    val checklists = remember { WatchChecklists.load(context); WatchChecklists.lists(context) }
     LaunchedEffect(launchScreen) {
         val routes = routesFor(launchScreen)
         if (routes.isNotEmpty()) {
@@ -87,6 +93,7 @@ private fun WearApp(launchScreen: String?, consumed: () -> Unit) {
                     onSos = { nav.navigate(Route.SOS) },
                     onCompass = { nav.navigate(Route.COMPASS) },
                     onFirstAid = { nav.navigate(Route.FIRST_AID) },
+                    onChecklists = { nav.navigate(Route.CHECKLISTS) },
                 )
             }
             composable(Route.SOS) { SosScreen(onStop = { nav.popBackStack() }) }
@@ -95,6 +102,13 @@ private fun WearApp(launchScreen: String?, consumed: () -> Unit) {
             composable(Route.GUIDE) { entry ->
                 val id = entry.arguments?.getString("id")
                 FirstAidDetailScreen(cards.firstOrNull { it.id == id })
+            }
+            composable(Route.CHECKLISTS) { ChecklistListScreen(checklists) { nav.navigate(Route.checklist(it)) } }
+            composable(Route.CHECKLIST) { entry ->
+                val id = entry.arguments?.getString("id")
+                ChecklistDetailScreen(checklists.firstOrNull { it.id == id }) { item ->
+                    if (id != null) WatchChecklists.toggle(context, id, item)
+                }
             }
         }
     }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,9 +23,9 @@ import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 
-/** Like the Apple Watch home: a big SOS button, then Compass and First aid. */
+/** Like the Apple Watch home: a big SOS button, then Compass, First aid and Checklists. */
 @Composable
-fun HomeScreen(onSos: () -> Unit, onCompass: () -> Unit, onFirstAid: () -> Unit) {
+fun HomeScreen(onSos: () -> Unit, onCompass: () -> Unit, onFirstAid: () -> Unit, onChecklists: () -> Unit = {}) {
     val state = rememberTransformingLazyColumnState()
     ScreenScaffold(scrollState = state) { padding ->
         TransformingLazyColumn(state = state, contentPadding = padding) {
@@ -44,6 +45,7 @@ fun HomeScreen(onSos: () -> Unit, onCompass: () -> Unit, onFirstAid: () -> Unit)
             }
             item { MenuButton("Compass", Icons.Filled.LocationOn, onCompass) }
             item { MenuButton("First aid", Icons.Filled.Add, onFirstAid) }
+            item { MenuButton("Checklists", Icons.Filled.Check, onChecklists) }
             item {
                 Text(
                     "Mesh SOS and messages need a phone link, which comes in a later version.",

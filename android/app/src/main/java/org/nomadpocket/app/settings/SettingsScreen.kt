@@ -116,6 +116,10 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall)
             LinkRow(tr("Source code"), external = true) { open(SOURCE_URL) }
             Footnote(tr("Guides in this app don't replace first-aid training. Call emergency services whenever you can."))
+            val reviewContext = LocalContext.current
+            val review = remember { org.nomadpocket.app.guides.GuideLibrary.clinicalReview(reviewContext) }
+            Text(tr("Clinical review"), style = MaterialTheme.typography.bodySmall, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            Footnote(review.text())
         }
         FormSection(tr("Licenses")) {
             License("Pocket Nomad", "Apache License 2.0. The Pocket Nomad name, logo and app icon are reserved and not covered by it.")

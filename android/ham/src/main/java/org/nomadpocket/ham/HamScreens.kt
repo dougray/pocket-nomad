@@ -850,14 +850,14 @@ private fun SatellitesScreen(back: () -> Unit) {
         }
     }
 
-    HamScaffold("Satellite passes", back) {
+    HamScaffold(tr("Satellite passes"), back) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Section {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(if (s.updating) "Updating…" else (s.fetchedAtMillis?.let { "Orbit data ${SatelliteMath.age(it, now)}" } ?: "No orbit data yet"), fontWeight = FontWeight.Bold)
+                        Text(if (s.updating) tr("Updating…") else (s.fetchedAtMillis?.let { SatelliteMath.fill(tr("Orbit data %@"), SatelliteMath.age(it, now)) } ?: tr("No orbit data yet")), fontWeight = FontWeight.Bold)
                         val days = SatelliteStore.orbitAgeDays(s)
-                        if (days != null && days > 10) Text("Over ${days.toInt()} days old: passes may be off by minutes. Update when you can.", fontSize = 12.sp, color = MeshColors.warn)
+                        if (days != null && days > 10) Text(SatelliteMath.fill(tr("Over %@ days old: passes may be off by minutes. Update when you can."), "${days.toInt()}"), fontSize = 12.sp, color = MeshColors.warn)
                         else Text(tr("Needs a connection once; then it works with no signal."), fontSize = 12.sp, color = MeshColors.secondary)
                     }
                     Button(onClick = { scope.launch { update() } }, enabled = !s.updating,
@@ -871,7 +871,7 @@ private fun SatellitesScreen(back: () -> Unit) {
             if (s.iss != null) Section(tr("International Space Station")) {
                 val next = s.passes.firstOrNull { it.noradId == SatelliteStore.ISS_ID }
                 if (next != null) passRow(next)
-                else if (SatelliteStore.ISS_ID in s.favorites) Text(if (s.computing) "Working it out…" else "No passes above 10° in the next 48 hours.", color = MeshColors.secondary, modifier = Modifier.padding(16.dp))
+                else if (SatelliteStore.ISS_ID in s.favorites) Text(if (s.computing) tr("Working it out…") else tr("No passes above 10° in the next 48 hours."), color = MeshColors.secondary, modifier = Modifier.padding(16.dp))
                 else TextButton(onClick = { SatelliteStore.toggleFavorite(SatelliteStore.ISS_ID); scope.launch { SatelliteStore.computePasses() } }) { Text(tr("Follow the space station")) }
                 Column(Modifier.padding(16.dp)) {
                     Text(tr("Ham radio on the ISS"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -881,11 +881,11 @@ private fun SatellitesScreen(back: () -> Unit) {
             }
             Section(tr("Next passes")) {
                 if (s.favorites.isEmpty()) Text(tr("Star satellites below to follow them."), color = MeshColors.secondary, modifier = Modifier.padding(16.dp))
-                else if (s.passes.isEmpty()) Text(if (s.computing) "Working it out…" else "No passes above 10° in the next 48 hours.", color = MeshColors.secondary, modifier = Modifier.padding(16.dp))
+                else if (s.passes.isEmpty()) Text(if (s.computing) tr("Working it out…") else tr("No passes above 10° in the next 48 hours."), color = MeshColors.secondary, modifier = Modifier.padding(16.dp))
                 s.passes.take(20).forEach { passRow(it); HorizontalDivider(color = MeshColors.card) }
             }
             Section(footer = tr("Satellites in very high orbits (a day or more per orbit) aren't included.")) {
-                Row("All satellites (${s.satellites.size})", if (showAll) "hide" else "show") { showAll = !showAll }
+                Row(SatelliteMath.fill(tr("All satellites (%@)"), "${s.satellites.size}"), if (showAll) tr("hide") else tr("show")) { showAll = !showAll }
                 if (showAll) {
                     Field(search, { search = it }, "Search")
                     s.satellites.filter { search.isEmpty() || it.name.contains(search, true) }.forEach { sat ->

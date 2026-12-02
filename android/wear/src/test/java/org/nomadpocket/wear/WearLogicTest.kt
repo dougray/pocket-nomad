@@ -73,6 +73,8 @@ class WearLogicTest {
         assertEquals(listOf("sos"), routesFor("sos"))
         assertEquals(listOf("compass"), routesFor("position"))
         assertEquals(listOf("firstaid", "guide/cpr"), routesFor("guide:cpr"))
+        assertEquals(listOf("checklists"), routesFor("checklists"))
+        assertEquals(listOf("checklists", "checklist/go-bag"), routesFor("checklist:go-bag"))
         assertTrue(routesFor(null).isEmpty())
         assertTrue(routesFor("nonsense").isEmpty())
     }

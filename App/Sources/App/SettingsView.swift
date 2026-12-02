@@ -23,15 +23,15 @@ struct SettingsView: View {
                 }
                 Section {
                     Picker("Language", selection: $settings.language) {
-                        ForEach(AppLanguage.allCases) { Text($0 == .system ? "System default" : $0.nativeName).tag($0) }
+                        ForEach(AppLanguage.allCases) { Text($0 == .system ? LocalizedUnits.text("System default") : $0.nativeName).tag($0) }
                     }
                 } footer: {
                     Text("Menus and screens are translated (first-pass translations, still being reviewed). Guides and books stay in English for now: first-aid and survival text needs a qualified human translator.")
                 }
                 Section("AI answers") {
-                    LabeledContent("Apple on-device model", value: ModelAvailability.appleStatus == nil ? "Ready" : "Not available")
+                    LabeledContent("Apple on-device model", value: LocalizedUnits.text(ModelAvailability.appleStatus == nil ? "Ready" : "Not available"))
                     if let status = ModelAvailability.appleStatus { Text(status).font(.footnote).foregroundStyle(.secondary) }
-                    LabeledContent("Downloaded models", value: ModelAvailability.llamaSupported ? "\(content.models.count)" : "Not in this build")
+                    LabeledContent("Downloaded models", value: ModelAvailability.llamaSupported ? "\(content.models.count)" : LocalizedUnits.text("Not in this build"))
                 }
                 Section("Search index") {
                     if content.indexProgress.isEmpty {
@@ -80,6 +80,12 @@ struct SettingsView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                     Text("Guides in this app don't replace first-aid training. Call emergency services whenever you can.")
                         .font(.footnote).foregroundStyle(.secondary)
+                    LabeledContent {
+                        EmptyView()
+                    } label: {
+                        Text("Clinical review").font(.footnote.weight(.semibold))
+                        Text(ClinicalReview.load(guidesRoot: GuideStore.root).text).font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
             }
             .confirmationDialog("Delete all mesh messages and nodes from this phone?", isPresented: $confirmMeshDelete, titleVisibility: .visible) {

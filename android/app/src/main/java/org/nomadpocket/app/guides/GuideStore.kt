@@ -27,6 +27,25 @@ data class Checklist(val id: String, val title: String, val symbol: String, val 
  * The survival guides bundled with the app (copied from the iOS app's
  * App/Resources/Guides at build time). They work with nothing downloaded.
  */
+/** Who signed off on the first-aid guides. Until someone signs, the About screen says so. */
+data class ClinicalReview(val reviewed: Boolean, val credit: String?, val date: String?) {
+    /** The About-screen line, in the reader's language. */
+    fun text(): String =
+        if (reviewed && !credit.isNullOrBlank())
+            org.nomadpocket.i18n.Language.translate("The first-aid guides were reviewed by %@ on %@.")
+                .replaceFirst("%@", credit).replaceFirst("%@", date.orEmpty())
+        else org.nomadpocket.i18n.Language.translate("Not yet reviewed by a licensed clinician. The first-aid guides were checked against published guidelines (2024 American Heart Association and Red Cross first aid, 2025 CPR).")
+
+    companion object {
+        val NONE = ClinicalReview(false, null, null)
+        fun parse(json: String): ClinicalReview = runCatching {
+            val o = org.json.JSONObject(json)
+            ClinicalReview(o.optBoolean("reviewed"), o.optString("credit").takeIf { !o.isNull("credit") && it.isNotBlank() },
+                o.optString("date").takeIf { !o.isNull("date") && it.isNotBlank() })
+        }.getOrDefault(NONE)
+    }
+}
+
 class GuideLibrary(val categories: List<GuideCategory>, val checklists: List<Checklist>) {
     val allGuides: List<Guide> = categories.flatMap { it.guides }
     val urgent: List<Guide> = allGuides.filter { it.urgent }
@@ -108,6 +127,11 @@ class GuideLibrary(val categories: List<GuideCategory>, val checklists: List<Che
             val checklists = read("checklists.json")?.let { runCatching { parseChecklists(it) }.getOrNull() } ?: emptyList()
             return GuideLibrary(categories, checklists)
         }
+
+        /** The clinician sign-off on the first-aid guides (Guides/clinical-review.json, shared with iOS). */
+        fun clinicalReview(context: Context): ClinicalReview =
+            runCatching { context.assets.open("$ROOT/clinical-review.json").bufferedReader().use { it.readText() } }
+                .map { ClinicalReview.parse(it) }.getOrDefault(ClinicalReview.NONE)
 
         fun html(context: Context, guide: Guide): String =
             runCatching { context.assets.open("$ROOT/${guide.file}").bufferedReader().use { it.readText() } }

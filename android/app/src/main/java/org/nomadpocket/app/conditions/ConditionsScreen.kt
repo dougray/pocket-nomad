@@ -12,6 +12,7 @@ package org.nomadpocket.app.conditions
 import java.util.Locale
 
 import org.nomadpocket.i18n.tr
+import org.nomadpocket.i18n.trf
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -98,12 +99,12 @@ fun ConditionsCard(onClick: () -> Unit) {
             s.forecast?.value?.let { f ->
                 val next = ConditionsParsers.upcoming(f, now, 24)
                 if (next.isNotEmpty()) {
-                    Text("Next 24 h: ${fmt.temperature(next.minOf { it.temperatureC })} to ${fmt.temperature(next.maxOf { it.temperatureC })}, rain ${fmt.rain(next.sumOf { it.precipitationMm })}, gusts ${fmt.speed(next.maxOf { it.gustKmh })}", fontSize = 14.sp)
+                    Text(trf("Next 24 h: %@ to %@, rain %@, gusts %@", fmt.temperature(next.minOf { it.temperatureC }), fmt.temperature(next.maxOf { it.temperatureC }), fmt.rain(next.sumOf { it.precipitationMm }), fmt.speed(next.maxOf { it.gustKmh })), fontSize = 14.sp)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 ConditionsStore.nearbyQuakes(s).firstOrNull { !it.significant }?.let {
-                    Text("M${"%.1f".format(it.magnitude)} quake ${ConditionsParsers.age(it.timeMillis, now)}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(trf("M%@ quake %@", "%.1f".format(it.magnitude), ConditionsParsers.age(it.timeMillis, now)), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 s.space?.value?.let { Text("Kp ${"%.0f".format(it.kpNow)}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
@@ -131,11 +132,11 @@ fun ConditionsScreen(onBack: () -> Unit) {
             actions = {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "More") }
                 DropdownMenu(menu, { menu = false }) {
-                    DropdownMenuItem(text = { Text(if (ConditionsStore.refreshOnOpen) "✓ Update when I open the app" else "Update when I open the app") },
+                    DropdownMenuItem(text = { Text(if (ConditionsStore.refreshOnOpen) "✓ " + tr("Update when I open the app") else tr("Update when I open the app")) },
                         onClick = { ConditionsStore.refreshOnOpen = !ConditionsStore.refreshOnOpen; menu = false })
-                    DropdownMenuItem(text = { Text("Earthquake radius: ${fmt.radius(ConditionsStore.quakeRadiusKm)}") },
+                    DropdownMenuItem(text = { Text(trf("Earthquake radius: %@", fmt.radius(ConditionsStore.quakeRadiusKm))) },
                         onClick = { val all = listOf(100, 250, 500, 1000, 2500); ConditionsStore.quakeRadiusKm = all[(all.indexOf(ConditionsStore.quakeRadiusKm) + 1) % all.size] })
-                    DropdownMenuItem(text = { Text("Smallest earthquake: M${"%.1f".format(ConditionsStore.quakeMinMagnitude)}") },
+                    DropdownMenuItem(text = { Text(trf("Smallest earthquake: M%@", "%.1f".format(ConditionsStore.quakeMinMagnitude))) },
                         onClick = { val all = listOf(2.5, 3.0, 4.0, 5.0); ConditionsStore.quakeMinMagnitude = all[(all.indexOf(ConditionsStore.quakeMinMagnitude).coerceAtLeast(0) + 1) % all.size] })
                     DropdownMenuItem(text = { Text(tr("Delete saved conditions"), color = danger) }, onClick = { ConditionsStore.deleteAll(); menu = false })
                 }

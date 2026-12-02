@@ -54,3 +54,11 @@ fun tr(text: String): String {
     @Suppress("UNUSED_VARIABLE") val dependsOnLanguage = Language.current
     return Language.translate(text)
 }
+
+/** Translates an English template with %@ placeholders, then fills them in order. */
+@Composable
+fun trf(template: String, vararg values: String): String {
+    var s = tr(template)
+    for (v in values) s = s.replaceFirst("%@", v)
+    return s
+}

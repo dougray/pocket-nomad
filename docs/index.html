@@ -47,6 +47,9 @@
   .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .shots img { width: 100%; height: auto; display: block; border-radius: 16px; border: 1px solid var(--line); }
   .shots.ipad { display: none; }
+  /* What's new: three shots across at every width; the round Wear OS one stays a circle. */
+  .shots.new { grid-template-columns: repeat(3, 1fr); align-items: center; max-width: 760px; margin: 0 auto 22px; }
+  .shots.new img.round { border-radius: 50%; }
   ul.check { padding-left: 0; list-style: none; margin: 0; }
   ul.check li { padding-left: 28px; position: relative; margin: 8px 0; color: var(--muted); }
   ul.check li::before { content: "✓"; position: absolute; left: 0; color: var(--amber); font-weight: 700; }
@@ -85,7 +88,7 @@
       <h1>The survival kit that <span>works with no signal</span></h1>
       <p class="lede">Pocket Nomad is a free, open-source app for when the network is gone: first aid and water guides, an offline medical library, offline maps, an on-device AI that answers only from those sources, and text messaging over mesh radios.</p>
       <ul class="pills">
-        <li>Works offline</li><li>No account</li><li>No tracking</li><li>Free &amp; open source</li><li>iPhone, iPad, Watch, Android &amp; web</li>
+        <li>Works offline</li><li>No account</li><li>No tracking</li><li>Free &amp; open source</li><li>iPhone, iPad, Watch, Android &amp; web</li><li>English, Español, Français</li>
       </ul>
       <div class="cta">
         <a class="btn primary" href="#get-it">Get Pocket Nomad</a>
@@ -121,6 +124,26 @@
   </div>
 </section>
 
+<section id="whats-new">
+  <div class="wrap">
+    <h2>What's new</h2>
+    <p class="sub">Beta 0.9.11, December 2026. Free on TestFlight and as an Android beta.</p>
+    <div class="shots new" aria-label="New in 0.9.11">
+      <img loading="lazy" src="appstore/iphone-9-balloons.png" alt="Map with weather balloons near you, their heights and dashed lines to where they are predicted to land">
+      <img loading="lazy" src="appstore/iphone-10-espanol.png" alt="Settings screen in Spanish, with the language picker">
+      <img loading="lazy" class="round" src="appstore/wear-checklist.png" alt="Wear OS watch: the Go-Bag checklist with the first item ticked">
+    </div>
+    <div class="grid three">
+      <div class="card"><span class="tag">Watch</span><h3>Checklists on your wrist</h3><p>Tick off the go-bag, car kit and first-aid kit lists on the watch. On Apple Watch the ticks sync with the iPhone both ways, and taps made with the phone out of range are sent when it's back. The Wear OS watch keeps its own ticks.</p></div>
+      <div class="card"><span class="tag">Map</span><h3>Weather balloons</h3><p>Radiosondes near you from SondeHub's free public tracker: where each was last heard, how high, rising or falling, and a dashed line to where it's predicted to land. Works with no signal once updated.</p></div>
+      <div class="card"><span class="tag">Languages</span><h3>Español and Français</h3><p>The app in Spanish and French, now including times, compass points and satellite passes. The guides stay in English until a qualified translator checks the first-aid text. These are first translations: if you're a native speaker, corrections are welcome.</p></div>
+      <div class="card"><span class="tag">Drive mode</span><h3>Listens, never floods</h3><p>Drive mode now only listens by default, so mapping doesn't fill the mesh with test pings. It warns you if either radio goes missing, and its log notes speed and memory to help track down dropouts.</p></div>
+      <div class="card"><span class="tag">Guides</span><h3>A third medical check</h3><p>Snakebite, aspirin and shock were re-checked against the 2026 Wilderness Medical Society snakebite guideline. A licensed clinician's sign-off is next, and the About screen says plainly until then.</p></div>
+      <div class="card"><span class="tag">Fixes</span><h3>Steadier watch app</h3><p>Fixed an Apple Watch crash whenever the watch talked to the phone.</p></div>
+    </div>
+  </div>
+</section>
+
 <section id="use-cases">
   <div class="wrap">
     <h2>When you'd reach for it</h2>
@@ -147,16 +170,16 @@
       <div class="card"><span class="tag">Map</span><h3>OpenStreetMap, offline</h3><p>A world overview is built in; add a region or a whole state for street-level detail. Drop pins for water, shelter and rally points, and see mesh radios live, with Meshtastic and MeshCore in their own colours.</p></div>
       <div class="card"><span class="tag">Mesh</span><h3>Meshtastic and MeshCore</h3><p>Text over a LoRa radio paired by Bluetooth. The app detects which firmware your radio runs: channel chat, direct messages with delivery receipts, the node list, one-tap SOS, and blocking for any radio you'd rather not hear from.</p></div>
       <div class="card"><span class="tag">Coverage</span><h3>Know where the mesh reaches</h3><p>An optional scanner logs where your radio heard others, coloured by signal, using your phone's own GPS (no GPS module needed on the radio). Private by default. <a href="coverage/">See the public coverage map</a>.</p></div>
-      <div class="card"><span class="tag">Drive mode</span><h3>Map it from the car</h3><p>Keeps recording with the phone locked in a mount or while you navigate in another app, and picks up again if the phone closes the app. Every MeshCore packet your radio hears becomes a map point. A ping test every 300&nbsp;m marks each spot green (answered), yellow (repeated by another radio) or red (nothing heard); on MeshCore it traces the nearest repeater, no setup needed. Runs until you turn it off. If a radio drops out, the phone keeps looking for it and reconnects on its own, and it warns you if no radio has been connected for 5 minutes.</p></div>
+      <div class="card"><span class="tag">Drive mode</span><h3>Map it from the car</h3><p>Keeps recording with the phone locked in a mount or while you navigate in another app, and picks up again if the phone closes the app. Every MeshCore packet your radio hears becomes a map point. It only listens by default, so it never floods the mesh. An optional ping test every 300&nbsp;m marks each spot green (answered), yellow (repeated by another radio) or red (nothing heard). Runs until you turn it off. If a radio drops out, the phone keeps looking for it and reconnects on its own, and it warns you if either radio goes missing.</p></div>
       <div class="card"><span class="tag">Known radios</span><h3>Every repeater near you</h3><p>One tap downloads the public Meshtastic list from meshmap.net and the MeshCore list from map.meshcore.io, keeps the radios near you, and shows them offline: repeaters ringed, tap any one for details. Radios marked ⛔, 🛑 or 🚫 are left out.</p></div>
       <div class="card"><span class="tag">Radio settings</span><h3>Tune in to your local mesh</h3><p>Change a radio's frequency, preset and transmit power right from the app. "Match radios near you" picks the settings most radios in your area use, so a new radio hears its neighbours instead of sitting on the factory default.</p></div>
       <div class="card"><span class="tag">Two radios</span><h3>Both networks at once</h3><p>Connect a Meshtastic and a MeshCore radio together. Both feed the coverage scanner and drive mode, and the map shows each network in its own colour, or just one of them. Each keeps its own chats, and an SOS goes out on both.</p></div>
       <div class="card"><span class="tag">Backup</span><h3>Your drives survive a reinstall</h3><p>Coverage recordings back up automatically to a folder you choose on the phone itself, never the cloud, and restore by merging. The map credits only the repeater your radio actually heard, keeps relayed radios on their own layer, and never plots your own radios. Mark a second phone or your home repeater as yours and it stays off the map too. Where you drove is only drawn if you turn it on.</p></div>
       <div class="card"><span class="tag">Ham radio</span><h3>Packet radio in your pocket</h3><p>Pair a Bluetooth KISS TNC or a radio with one built in. Anyone can listen: APRS stations, messages, bulletins and weather, with stations on the map. Licensed hams can send Winlink email through an RMS gateway with no internet on their end, message over APRS and connect to packet BBSes. Without a callsign the app never transmits.</p></div>
-      <div class="card"><span class="tag">Conditions</span><h3>Weather, quakes and space weather, offline</h3><p>Update once with a connection and read it with no signal: US weather alerts, a 7-day wind and rain forecast, earthquakes near you (also on the map), NOAA space weather with what it means for HF radio and GPS, and your nearest NOAA Weather Radio transmitters. Free public sources, no accounts; alerts and the forecast use your position rounded to about 7 miles.</p></div>
-      <div class="card"><span class="tag">Apple Watch</span><h3>On your wrist</h3><p>SOS light with haptics, compass with your position, the urgent first-aid steps, and quick mesh replies through your phone.</p></div>
-      <div class="card"><span class="tag">Wear OS</span><h3>On any Wear OS watch</h3><p>A standalone watch app: SOS light with vibration, compass with your position in decimal and MGRS, and the urgent first-aid steps. It works with the phone left behind. <a href="android/#wear">How to install</a></p></div>
-      <div class="card"><span class="tag">Guides</span><h3>Checked against the sources</h3><p>Every first-aid, water and radio guide was checked against the current AHA and Red Cross first-aid guidelines, CDC, EPA, WHO, the Wilderness Medical Society, NOLS and FCC rules. <a href="MEDICAL-REVIEW.html">See what was checked and changed</a>.</p></div>
+      <div class="card"><span class="tag">Conditions</span><h3>Weather, quakes and space weather, offline</h3><p>Update once with a connection and read it with no signal: US weather alerts, a 7-day wind and rain forecast, earthquakes near you (also on the map), NOAA space weather with what it means for HF radio and GPS, your nearest NOAA Weather Radio transmitters, and weather balloons near you with where they'll land, on the list and the map. Free public sources, no accounts; alerts and the forecast use your position rounded to about 7 miles.</p></div>
+      <div class="card"><span class="tag">Apple Watch</span><h3>On your wrist</h3><p>SOS light with haptics, compass with your position, the urgent first-aid steps, quick mesh replies through your phone, and checklists whose ticks sync with the iPhone.</p></div>
+      <div class="card"><span class="tag">Wear OS</span><h3>On any Wear OS watch</h3><p>A standalone watch app: SOS light with vibration, compass with your position in decimal and MGRS, the urgent first-aid steps, and checklists (ticks stay on the watch). It works with the phone left behind. <a href="android/#wear">How to install</a></p></div>
+      <div class="card"><span class="tag">Guides</span><h3>Checked against the sources</h3><p>Every first-aid, water and radio guide was checked against the current AHA and Red Cross first-aid guidelines, CDC, EPA, WHO, the Wilderness Medical Society, NOLS and FCC rules. A licensed clinician's review is next. <a href="MEDICAL-REVIEW.html">See what was checked and changed</a>.</p></div>
     </div>
   </div>
 </section>
@@ -170,7 +193,7 @@
       <li><b>Everything stays on the phone</b>: your Medical ID, messages, pins, checklists and coverage recordings.</li>
       <li><b>The AI runs on the device.</b> Questions and answers aren't saved.</li>
       <li><b>Coverage sharing is opt-in</b> and needs a private zone first. Before a file exists, the phone removes your private places, exact positions, node names and IDs, and dates finer than a month.</li>
-      <li><b>The only network use is downloads you start</b>: books from the Kiwix library, AI models from Hugging Face, and the known-radio lists from meshmap.net and map.meshcore.io. None of them is sent your location.</li>
+      <li><b>The only network use is downloads you start</b>: books from the Kiwix library, AI models from Hugging Face, the known-radio lists from meshmap.net and map.meshcore.io, and Conditions updates (weather, quakes, space weather and weather balloons from free public services). Only Conditions sends a location, rounded to about 7 miles.</li>
       <li><b>Mapping respects opt-outs.</b> Radios with ⛔, 🛑 or 🚫 in their name are never recorded, shared or shown.</li>
     </ul>
     <p style="margin-top:16px"><a href="PRIVACY.html">Read the full privacy policy</a></p>
