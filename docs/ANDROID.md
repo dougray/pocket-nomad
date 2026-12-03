@@ -47,8 +47,10 @@ A debug build installs as `org.nomadpocket.app.debug`, beside a release build
 (`org.nomadpocket.app`). Release builds are signed only when
 `private/android-signing/keystore.properties` exists (git-ignored; `storeFile`,
 `storePassword`, `keyAlias`, `keyPassword`); otherwise they are left unsigned.
-`./gradlew :app:assembleRelease` also copies the APK to
-`android/app/build/outputs/pocket-nomad.apk`.
+`./gradlew :app:assembleRelease` also copies the APKs to
+`android/app/build/outputs/`: `pocket-nomad.apk` (universal, every CPU type) plus
+`pocket-nomad-arm64-v8a.apk` and `pocket-nomad-armeabi-v7a.apk`. Upload all three
+to each GitHub Release: IzzyOnDroid takes the per-CPU APKs (its limit is 30 MB).
 
 Debug builds open straight to a screen, which is handy for screenshots:
 
@@ -429,7 +431,8 @@ books (no Library on this branch).
 ### Release
 
 1. **Signed APK on GitHub Releases.** Keystore in `private/android-signing/`
-   (never in git); `./gradlew :app:assembleRelease` gives `pocket-nomad.apk`.
+   (never in git); `./gradlew :app:assembleRelease` gives `pocket-nomad.apk`
+   plus the two per-CPU APKs; attach all three, not as a pre-release.
    Publish the SHA-256 and the signing certificate fingerprint with each release.
 2. **F-Droid.** Already F-Droid friendly: no Play Services, no analytics, no
    proprietary libraries. Needs a metadata merge request to `fdroiddata`, a

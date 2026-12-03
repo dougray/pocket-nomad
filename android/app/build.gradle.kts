@@ -22,7 +22,12 @@ plugins {
  * Copies the iOS app's bundled guides (App/Resources/Guides) into the APK's assets
  * at build time, so iOS and Android share one source and nothing is duplicated in git.
  */
-/** Copies the release APK to build/outputs/pocket-nomad.apk, the name used for GitHub Releases. */
+/**
+ * Copies the release APKs to the names used for GitHub Releases:
+ * build/outputs/pocket-nomad.apk (universal, every CPU type) plus
+ * pocket-nomad-arm64-v8a.apk and pocket-nomad-armeabi-v7a.apk (one CPU type each,
+ * for IzzyOnDroid, which takes APKs under 30 MB).
+ */
 abstract class NameApkTask : DefaultTask() {
     @get:InputFiles
     abstract val apkDir: DirectoryProperty
@@ -30,11 +35,20 @@ abstract class NameApkTask : DefaultTask() {
     @get:OutputFile
     abstract val output: RegularFileProperty
 
+    @get:OutputFile
+    abstract val arm64Output: RegularFileProperty
+
+    @get:OutputFile
+    abstract val armv7Output: RegularFileProperty
+
     @TaskAction
     fun copy() {
-        val apk = apkDir.get().asFile.listFiles { f -> f.extension == "apk" }?.firstOrNull()
-            ?: throw GradleException("No APK found in ${apkDir.get().asFile}")
-        apk.copyTo(output.get().asFile, overwrite = true)
+        val apks = apkDir.get().asFile.listFiles { f -> f.extension == "apk" }.orEmpty()
+        fun pick(part: String) = apks.firstOrNull { part in it.name }
+            ?: throw GradleException("No $part APK found in ${apkDir.get().asFile}")
+        pick("universal").copyTo(output.get().asFile, overwrite = true)
+        pick("arm64-v8a").copyTo(arm64Output.get().asFile, overwrite = true)
+        pick("armeabi-v7a").copyTo(armv7Output.get().asFile, overwrite = true)
     }
 }
 
@@ -70,8 +84,8 @@ android {
         applicationId = "org.nomadpocket.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 22
-        versionName = "0.9.11-beta"
+        versionCode = 23
+        versionName = "0.9.12-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -104,6 +118,31 @@ android {
             }
         }
     }
+    // One APK per CPU type next to the universal one (IzzyOnDroid takes APKs
+    // under 30 MB; MapLibre's native library is ~10 MB per CPU type). The
+    // universal APK keeps its name for GitHub Releases and the website.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            isUniversalApk = true
+        }
+    }
+    // Native libraries are stored compressed: the arm64 APK carries MapLibre and
+    // llama.cpp and would be over 30 MB otherwise. Android unpacks them at install.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+    // The dependency list AGP embeds in an APK is encrypted with a Google key, so
+    // F-Droid and IzzyOnDroid can't read it and reject it. Play still gets it in
+    // the App Bundle.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = true
+    }
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
@@ -133,6 +172,8 @@ androidComponents {
             val named = tasks.register<NameApkTask>("nameReleaseApk") {
                 this.apkDir.set(apkDir)
                 output.set(layout.buildDirectory.file("outputs/pocket-nomad.apk"))
+                arm64Output.set(layout.buildDirectory.file("outputs/pocket-nomad-arm64-v8a.apk"))
+                armv7Output.set(layout.buildDirectory.file("outputs/pocket-nomad-armeabi-v7a.apk"))
             }
             // `./gradlew :app:assembleRelease` also leaves build/outputs/pocket-nomad.apk.
             tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(named) }
