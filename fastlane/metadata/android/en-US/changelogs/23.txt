@@ -1,1 +1,1 @@
-Smaller downloads on GitHub: one APK per phone type (arm64 or 32-bit ARM) next to the universal one. Ready for IzzyOnDroid and F-Droid. Beta: tell us what breaks.
+Smaller downloads on GitHub: one APK per phone type (arm64 or 32-bit ARM) next to the universal one. Ready for F-Droid. Beta: tell us what breaks.

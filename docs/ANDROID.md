@@ -50,7 +50,7 @@ A debug build installs as `org.nomadpocket.app.debug`, beside a release build
 `./gradlew :app:assembleRelease` also copies the APKs to
 `android/app/build/outputs/`: `pocket-nomad.apk` (universal, every CPU type) plus
 `pocket-nomad-arm64-v8a.apk` and `pocket-nomad-armeabi-v7a.apk`. Upload all three
-to each GitHub Release: IzzyOnDroid takes the per-CPU APKs (its limit is 30 MB).
+to each GitHub Release: the per-CPU APKs are the smaller downloads.
 
 Debug builds open straight to a screen, which is handy for screenshots:
 

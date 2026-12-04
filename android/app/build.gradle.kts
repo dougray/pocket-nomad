@@ -26,7 +26,7 @@ plugins {
  * Copies the release APKs to the names used for GitHub Releases:
  * build/outputs/pocket-nomad.apk (universal, every CPU type) plus
  * pocket-nomad-arm64-v8a.apk and pocket-nomad-armeabi-v7a.apk (one CPU type each,
- * for IzzyOnDroid, which takes APKs under 30 MB).
+ * a smaller download).
  */
 abstract class NameApkTask : DefaultTask() {
     @get:InputFiles
@@ -118,8 +118,8 @@ android {
             }
         }
     }
-    // One APK per CPU type next to the universal one (IzzyOnDroid takes APKs
-    // under 30 MB; MapLibre's native library is ~10 MB per CPU type). The
+    // One APK per CPU type next to the universal one, a smaller download
+    // (MapLibre's native library is ~10 MB per CPU type). The
     // universal APK keeps its name for GitHub Releases and the website.
     splits {
         abi {
@@ -137,7 +137,7 @@ android {
         }
     }
     // The dependency list AGP embeds in an APK is encrypted with a Google key, so
-    // F-Droid and IzzyOnDroid can't read it and reject it. Play still gets it in
+    // F-Droid can't read it and rejects it. Play still gets it in
     // the App Bundle.
     dependenciesInfo {
         includeInApk = false

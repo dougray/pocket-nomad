@@ -112,7 +112,7 @@ android {
         }
     }
     // The dependency list AGP embeds in an APK is encrypted with a Google key, so
-    // F-Droid and IzzyOnDroid can't read it and reject it. Play still gets it in
+    // F-Droid can't read it and rejects it. Play still gets it in
     // the App Bundle.
     dependenciesInfo {
         includeInApk = false
