@@ -93,9 +93,8 @@ class ModeSTest {
                 server.accept().use { s ->
                     s.getOutputStream().write("RTL0".toByteArray() + ByteArray(8)); s.getOutputStream().flush()
                     val inp = DataInputStream(s.getInputStream())
-                    Thread.sleep(200)
-                    while (inp.available() >= 5) { val c = inp.readUnsignedByte(); cmds += c to (inp.readInt().toLong() and 0xFFFFFFFFL) }
                     s.getOutputStream().write(stream); s.getOutputStream().flush()
+                    finishFakeRtlTcp(s, inp, cmds)
                 }
             } catch (_: java.io.IOException) { }
         }
@@ -103,7 +102,7 @@ class ModeSTest {
         val sock = Socket("127.0.0.1", server.localPort); sock.soTimeout = 5000
         val seen = ArrayList<SdrAircraft>()
         RtlAdsb.receive(sock, { true }, now = { 1000L }, onAircraft = { seen += it })
-        sock.close(); server.close()
+        sock.close(); th.join(5000); server.close()
         assertTrue(cmds.contains(0x02 to 2_000_000L) && cmds.contains(0x01 to 1_090_000_000L))
         assertEquals(1, seen.size); assertEquals("40621D", seen[0].icao)
     }

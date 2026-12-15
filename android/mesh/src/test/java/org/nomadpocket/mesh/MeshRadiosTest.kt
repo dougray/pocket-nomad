@@ -169,9 +169,9 @@ class MeshRadiosTest {
         val ok = MeshSOSResult(Firmware.MESHTASTIC, "Trail Radio", "SOS - I need help. Location unknown.")
         val failed = MeshSOSResult(Firmware.MESHCORE, "Ridge Companion", null)
         val two = sosSummary(listOf(ok, failed), withLocation = false)
-        assertTrue(two.contains("Meshtastic (Trail Radio): sent"))
+        assertTrue(two.contains("LoRa mesh (Trail Radio): sent"))
         assertTrue(two.contains("MeshCore (Ridge Companion): NOT sent"))
-        assertFalse("one radio reads as before", sosSummary(listOf(ok), false).contains("Meshtastic ("))
+        assertFalse("one radio reads as before", sosSummary(listOf(ok), false).contains("LoRa mesh ("))
         assertTrue(sosSummary(listOf(failed), false).startsWith("Could not send"))
     }
 
@@ -376,11 +376,11 @@ class MeshRadiosTest {
         assertFalse(heard.any { it.num == quiet })
         assertTrue("a Meshtastic repeater role is ringed", heard.first { it.num == router }.isRepeater)
         assertFalse(heard.first { it.num == shared && it.firmware == Firmware.MESHTASTIC }.isRepeater)
-        assertEquals("1 Meshtastic radio and 1 MeshCore radio heard", RadiosHeard.summary(heard.filterNot { it.isRepeater }))
-        assertEquals("1 Meshtastic repeater, 1 Meshtastic radio and 1 MeshCore radio heard", RadiosHeard.summary(heard))
+        assertEquals("1 LoRa mesh radio and 1 MeshCore radio heard", RadiosHeard.summary(heard.filterNot { it.isRepeater }))
+        assertEquals("1 LoRa mesh repeater, 1 LoRa mesh radio and 1 MeshCore radio heard", RadiosHeard.summary(heard))
         val many = List(27) { MapNode(it.toLong(), "R$it", Firmware.MESHCORE, 0.0, 0.0, null, isRepeater = true) } +
             List(3) { MapNode(100L + it, "M$it", Firmware.MESHTASTIC, 0.0, 0.0, null) }
-        assertEquals("27 MeshCore repeaters and 3 Meshtastic radios heard", RadiosHeard.summary(many))
+        assertEquals("27 MeshCore repeaters and 3 LoRa mesh radios heard", RadiosHeard.summary(many))
         assertNull(RadiosHeard.summary(emptyList()))
     }
 
@@ -437,7 +437,7 @@ class MeshRadiosTest {
         assertEquals(1, d.state.sent) // Meshtastic still pings
         r.link(Firmware.MESHTASTIC).disconnect()
         d.tick()
-        assertEquals("Meshtastic: Waiting for the radio · MeshCore: Waiting to hear a repeater", d.state.pingNote)
+        assertEquals("LoRa mesh: Waiting for the radio · MeshCore: Waiting to hear a repeater", d.state.pingNote)
     }
 
     @Test fun driveModePingsTheRepeaterHeardWithoutAChoice() {

@@ -15,7 +15,7 @@ import { MeshConstants } from "./meshtastic.js";
 import { utf8 } from "./wire.js";
 
 export const Firmware = Object.freeze({
-  meshtastic: { id: "meshtastic", displayName: "Meshtastic", maxTextBytes: MeshConstants.maxTextBytes },
+  meshtastic: { id: "meshtastic", displayName: "LoRa mesh", maxTextBytes: MeshConstants.maxTextBytes },
   // MeshCore's limit is lower and its channel messages also carry the sender's name.
   meshcore: { id: "meshcore", displayName: "MeshCore", maxTextBytes: 133 },
 });

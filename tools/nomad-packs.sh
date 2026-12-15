@@ -57,6 +57,8 @@ for e in re.findall(r"<entry>(.*?)</entry>", sys.stdin.read(), re.S):
 
 cmd_book() {
   [ -n "$1" ] || die "usage: book <kiwix-name> [flavour]"
+  # resolve_book prints two words (URL and size); splitting them into $1 and $2 is the point.
+  # shellcheck disable=SC2046
   set -- $(resolve_book "$1" "$2")
   [ -n "$1" ] || die "not found in the Kiwix catalog"
   file="$PACKS/$(basename "$1")"

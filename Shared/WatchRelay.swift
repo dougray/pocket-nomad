@@ -90,10 +90,14 @@ enum WatchRelay {
         return (reply, error)
     }
 
-    /// "Meshtastic" or "MeshCore" for a network's raw name.
-    static func networkName(_ network: String?) -> String? {
+    /// Set in both apps' Info.plist from NEUTRAL_RADIO_NAMES (see RadioNaming on the phone).
+    private static let neutralNames = ["YES", "TRUE", "1"].contains(
+        (Bundle.main.object(forInfoDictionaryKey: "PNNeutralRadioNames") as? String ?? "").uppercased())
+
+    /// The on-screen name for a network's raw name.
+    static func networkName(_ network: String?, neutral: Bool = neutralNames) -> String? {
         switch network {
-        case "meshtastic": "Meshtastic"
+        case "meshtastic": neutral ? "LoRa mesh" : "Meshtastic"
         case "meshcore": "MeshCore"
         default: nil
         }

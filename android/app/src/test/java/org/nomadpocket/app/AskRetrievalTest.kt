@@ -73,6 +73,36 @@ class AskRetrievalTest {
         assertTrue(search.search("water", 3).size <= 3)
     }
 
+    @Test fun emergenciesBeatReferenceTables() {
+        for (q in listOf("How do I stop severe bleeding?", "someone is choking", "he is not breathing",
+                         "electric shock from a wire", "rope burn", "how much weight of bleach for water",
+                         "battery acid in my eye", "concrete burn", "stepped on a nail", "fell off the roof",
+                         "trench collapsed on someone", "swallowed paint thinner", "burn from hot metal",
+                         "metal shaving in my eye", "brake fluid in my eye", "carbon monoxide from the engine",
+                         "mixed bleach and ammonia and cannot breathe", "carbon monoxide poisoning headache",
+                         "frostbite in the wind chill", "heat stroke on a hot humid day", "struck by lightning in a storm")) {
+            assertFalse(q + " -> " + top(q), top(q).startsWith("reference/"))
+        }
+    }
+
+    @Test fun plainReferenceQuestionsStillFindTheTable() {
+        assertEquals("reference/drill-tap.html", top("tap drill size for 1/4-20"))
+        assertEquals("reference/friction-pumps.html", top("friction loss in 1 inch pipe"))
+        assertEquals("reference/machining.html", top("lathe cutting speed for aluminum"))
+        assertEquals("reference/trench-safety.html", top("maximum trench slope for type b soil"))
+        assertEquals("reference/air-gases.html", top("flammable limits of propane"))
+        assertEquals("reference/elements.html", top("atomic weight of molybdenum"))
+        assertEquals("reference/rocks-minerals.html", top("mohs hardness of quartz"))
+        assertEquals("reference/field-measure.html", top("how many links in a surveyors chain"))
+        assertEquals("reference/weather-tables.html", top("beaufort scale gale"))
+        assertEquals("reference/sun-calendar.html", top("civil twilight degrees"))
+        assertEquals("reference/electronic-parts.html", top("resistor color code"))
+        assertEquals("reference/computer-codes.html", top("ascii hex table"))
+        assertEquals("reference/time-zones.html", top("mountain standard time utc offset"))
+        assertEquals("reference/coins-paper.html", top("diameter of a us quarter coin"))
+        assertEquals("reference/wire-gauge.html", top("ohms per 1000 feet of 12 gauge copper wire"))
+    }
+
     private val small = ModelFile(ModelCatalog.small.id, "/m/s", ModelCatalog.small.size)
     private val large = ModelFile(ModelCatalog.large.id, "/m/l", ModelCatalog.large.size)
     private val gb = 1_000_000_000L

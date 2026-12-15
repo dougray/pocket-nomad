@@ -1,0 +1,68 @@
+<p>Friction in a pipe costs pressure. A longer, narrower or rougher pipe, or more flow, costs more.</p>
+<h2>Friction loss: feet of head per 100 ft of pipe</h2>
+<p>Steel pipe at C = 120. Columns are US gallons per minute. Pipe size, with inside diameter in inches.</p>
+<table>
+<tr><th>Pipe</th><th>2 gpm</th><th>5 gpm</th><th>10 gpm</th><th>20 gpm</th><th>50 gpm</th></tr>
+<tr><td>1/2 (0.62)</td><td>5.5</td><td>29.8</td><td>107.7</td><td>388.8</td><td>2121.9</td></tr>
+<tr><td>3/4 (0.82)</td><td>1.4</td><td>7.6</td><td>27.6</td><td>99.6</td><td>543.6</td></tr>
+<tr><td>1 (1.05)</td><td>0.4</td><td>2.3</td><td>8.3</td><td>29.9</td><td>163.0</td></tr>
+<tr><td>1-1/4 (1.38)</td><td>0.1</td><td>0.6</td><td>2.2</td><td>7.9</td><td>43.1</td></tr>
+<tr><td>1-1/2 (1.61)</td><td>0.1</td><td>0.3</td><td>1.0</td><td>3.7</td><td>20.3</td></tr>
+<tr><td>2 (2.07)</td><td>0.0</td><td>0.1</td><td>0.3</td><td>1.1</td><td>6.0</td></tr>
+</table>
+<p>Computed from the Hazen-Williams formula below with the 1940 standard steel diameters. The large figures on small pipe mean that pipe cannot practically carry that flow.</p>
+<h2>Hazen-Williams formula</h2>
+<p><strong>h = 4.727 × C<sup>−1.852</sup> × d<sup>−4.871</sup> × L × q<sup>1.852</sup></strong></p>
+<p>h = head lost in feet, C = roughness number, d = inside diameter in <strong>feet</strong>, L = length in feet, q = flow in cubic feet per second (gpm ÷ 448.83).</p>
+<table>
+<tr><th>New pipe</th><th>C</th></tr>
+<tr><td>Plastic</td><td>140 to 150</td></tr>
+<tr><td>Steel</td><td>140 to 150</td></tr>
+<tr><td>Cast iron</td><td>130 to 140</td></tr>
+<tr><td>Concrete lined</td><td>120 to 140</td></tr>
+<tr><td>Galvanized iron</td><td>120</td></tr>
+<tr><td>Vitrified clay</td><td>110</td></tr>
+</table>
+<div class="callout tip">A lower C means more friction. These values are for new pipe: old pipe can lose much more than the table shows.</div>
+<h2>Fitting loss coefficients</h2>
+<p>Head lost in one fitting = K × v² ÷ (2 × 32.2), with v the water speed in feet per second.</p>
+<table>
+<tr><th>Fitting</th><th>K</th></tr>
+<tr><td>Globe valve, open</td><td>10.0</td></tr>
+<tr><td>Angle valve, open</td><td>5.0</td></tr>
+<tr><td>Swing check valve, open</td><td>2.5</td></tr>
+<tr><td>Closed return bend</td><td>2.2</td></tr>
+<tr><td>Tee, flow out the side</td><td>1.8</td></tr>
+<tr><td>Short elbow</td><td>0.9</td></tr>
+<tr><td>Medium elbow</td><td>0.8</td></tr>
+<tr><td>Long elbow</td><td>0.6</td></tr>
+<tr><td>Tee, straight through</td><td>0.6</td></tr>
+<tr><td>Square entrance</td><td>0.5</td></tr>
+<tr><td>45° elbow</td><td>0.4</td></tr>
+<tr><td>Gate valve, open</td><td>0.2</td></tr>
+<tr><td>Pipe exit</td><td>1.0</td></tr>
+</table>
+<h2>Pumps</h2>
+<table>
+<tr><th>To find</th><th>Use</th></tr>
+<tr><td>Head from pressure</td><td>feet = psi × 2.31</td></tr>
+<tr><td>Pressure from height</td><td>psi = feet × 0.434</td></tr>
+<tr><td>Water horsepower</td><td>gpm × total head in feet ÷ 3960</td></tr>
+<tr><td>Horsepower at the pump shaft</td><td>water horsepower ÷ pump efficiency</td></tr>
+</table>
+<h2>Tanks and water</h2>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Round tank, gallons</td><td>3.1416 × D² ÷ 4 × H × 7.48 (feet)</td></tr>
+<tr><td>Box tank, gallons</td><td>L × W × H × 7.48 (feet)</td></tr>
+<tr><td>1 cubic foot</td><td>7.48 gallons, 62.4 lb of water</td></tr>
+<tr><td>1 gallon</td><td>231 cubic inches, 8.345 lb of water</td></tr>
+<tr><td>1 cubic foot per second</td><td>448.83 gallons per minute</td></tr>
+</table>
+<h3>Sources</h3>
+<ul>
+<li>EPA/600/R-20/133, EPANET 2.2 User Manual, Tables 3.1 to 3.3 (epa.gov)</li>
+<li>USDA NRCS National Engineering Handbook, Part 623 Chapter 8 (pumping plants) and Part 652 Chapter 16 (conversions)</li>
+<li>National Bureau of Standards BMS66, Plumbing Manual (1940), pressure from height and pipe diameters</li>
+<li>USDA Forest Service, Water System Operator's Guide, tank volumes</li>
+</ul>

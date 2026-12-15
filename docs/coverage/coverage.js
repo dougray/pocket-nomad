@@ -186,7 +186,7 @@
 
     map.on("click", "coverage-fill", function (e) {
       var p = e.features[0].properties;
-      var fw = String(p.fw || "").split(",").map(function (f) { return f === "meshcore" ? "MeshCore" : f === "meshtastic" ? "Meshtastic" : f; });
+      var fw = String(p.fw || "").split(",").map(function (f) { return f === "meshcore" ? "MeshCore" : f === "meshtastic" ? "LoRa mesh" : f; });
       var snr = p.best_snr === null || p.best_snr === undefined || p.best_snr === "null" ? "no reading" : Number(p.best_snr).toFixed(1) + " dB";
       var rows = [["Best signal", snr], ["Times heard", Number(p.count).toLocaleString()], ["Firmware", fw.join(" + ")],
         ["Months", p.first_month === p.last_month ? label(p.first_month) : label(p.first_month) + " – " + label(p.last_month)]];

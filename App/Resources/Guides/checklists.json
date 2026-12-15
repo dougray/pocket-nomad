@@ -150,7 +150,7 @@
       "Printed list of phone numbers, including an out-of-area contact",
       "Pen and notepad for logging messages",
       "Whistle and signal mirror",
-      "Meshtastic node, charged and paired, if you use one",
+      "LoRa mesh node, charged and paired, if you use one",
       "Offline maps saved on your phone",
       "GMRS or ham license printed or saved, with call signs"
     ]

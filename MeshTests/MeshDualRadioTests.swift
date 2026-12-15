@@ -174,7 +174,7 @@ final class MeshDualRadioTests: XCTestCase {
         XCTAssertTrue(svc.canSend)
         XCTAssertFalse(svc.canSend(on: .meshtastic))
         XCTAssertFalse(svc.send("hi", to: .channel(0), network: .meshtastic))
-        XCTAssertEqual(svc.notice, "Not connected to the Meshtastic radio.")
+        XCTAssertEqual(svc.notice, "Not connected to the \(MeshFirmware.meshtastic.displayName) radio.")
         // A link drop on one radio only touches that one.
         fake.onEvent?(.disconnected(id: core, reason: "Link lost", willReconnect: true))
         XCTAssertEqual(svc.link(.meshcore).connection, .reconnecting(name: "Core"))
@@ -495,7 +495,7 @@ final class MeshDualRadioTests: XCTestCase {
         let sos = await bridge.handle(.sos(latitude: 39.7, longitude: -104.9))
         radio.run()
         XCTAssertTrue(sos.ok)
-        XCTAssertTrue(sos.detail.contains("Meshtastic: sent"))
+        XCTAssertTrue(sos.detail.contains("\(MeshFirmware.meshtastic.displayName): sent"))
         XCTAssertTrue(sos.detail.contains("MeshCore: sent"))
     }
 

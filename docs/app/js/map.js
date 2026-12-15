@@ -80,7 +80,7 @@ function legend(nodes = []) {
   const el = document.getElementById("legend");
   if (!el) return;
   el.innerHTML = `${nodes.length ? `<div><b>Mesh radios</b></div>
-      <div><span class="dot" style="background:${COLORS.meshtastic}"></span>Meshtastic <span class="dot" style="background:${COLORS.meshcore};margin-left:8px"></span>MeshCore</div>` : ""}
+      <div><span class="dot" style="background:${COLORS.meshtastic}"></span>LoRa mesh <span class="dot" style="background:${COLORS.meshcore};margin-left:8px"></span>MeshCore</div>` : ""}
     <div class="muted">Long-press to save a place. ${navigator.onLine ? "Places you view are kept for offline use." : "Offline: showing places you've viewed before."}</div>`;
 }
 
@@ -105,7 +105,7 @@ function drawNodes(nodes) {
     el.textContent = "📡";
     const heard = n.lastHeard ? `heard ${new Date(n.lastHeard).toLocaleString()}` : "not heard yet";
     return new maplibregl.Marker({ element: el }).setLngLat([n.longitude, n.latitude])
-      .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`<b>${esc(n.name)}</b><br>${n.firmware === "meshcore" ? "MeshCore" : "Meshtastic"} · ${esc(heard)}`))
+      .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(`<b>${esc(n.name)}</b><br>${n.firmware === "meshcore" ? "MeshCore" : "LoRa mesh"} · ${esc(heard)}`))
       .addTo(map);
   });
   legend(nodes);

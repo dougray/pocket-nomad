@@ -305,7 +305,7 @@ private fun MeshHome(open: (MeshRoute) -> Unit) {
             title = { Text(tr("Send SOS to everyone on the mesh?")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text((if (connectedCount > 1) "This message goes out on both your radios (Meshtastic and MeshCore), to every radio in range on each primary channel:"
+                    Text((if (connectedCount > 1) "This message goes out on both your radios (LoRa mesh and MeshCore), to every radio in range on each primary channel:"
                         else "This message goes to every radio in range on the primary channel:") +
                         "\n\n\"${radios.sosPreview}\"\n\nWith location, your GPS position is added (decimal degrees).")
                     MeshBigButton("Send SOS with my location", {

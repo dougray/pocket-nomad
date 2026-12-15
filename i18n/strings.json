@@ -3334,5 +3334,253 @@
  "Not available": {
   "es": "No disponible",
   "fr": "Non disponible"
+ },
+ "Hike": {
+  "es": "Senderismo",
+  "fr": "Randonnée"
+ },
+ "Wheelchair or stroller": {
+  "es": "Silla de ruedas o cochecito",
+  "fr": "Fauteuil roulant ou poussette"
+ },
+ "Motorcycle": {
+  "es": "Moto",
+  "fr": "Moto"
+ },
+ "Avoid mapped cameras": {
+  "es": "Evitar cámaras mapeadas",
+  "fr": "Éviter les caméras cartographiées"
+ },
+ "Steers around surveillance cameras that volunteers have mapped in OpenStreetMap. Many cameras are not mapped, so this lowers the number you pass; it cannot promise none.": {
+  "es": "Rodea las cámaras de vigilancia que voluntarios han mapeado en OpenStreetMap. Muchas cámaras no están mapeadas, así que esto reduce cuántas encuentras; no puede garantizar ninguna.",
+  "fr": "Contourne les caméras de surveillance que des bénévoles ont cartographiées dans OpenStreetMap. Beaucoup de caméras ne le sont pas : cela réduit leur nombre sur le trajet, sans garantir qu'il n'y en ait aucune."
+ },
+ "Needs camera data: download it below. Only cameras mapped in OpenStreetMap are known, and many are not.": {
+  "es": "Necesita datos de cámaras: descárgalos abajo. Solo se conocen las cámaras mapeadas en OpenStreetMap, y muchas no lo están.",
+  "fr": "Nécessite les données des caméras : téléchargez-les plus bas. Seules les caméras cartographiées dans OpenStreetMap sont connues, et beaucoup ne le sont pas."
+ },
+ "Avoids steps, steep slopes and rough ground where OpenStreetMap says so. Accessibility is thinly mapped, so check the route yourself. Roads saved before this version lack the details: delete and download them again for the best result.": {
+  "es": "Evita escaleras, pendientes fuertes y terreno irregular donde OpenStreetMap lo indica. La accesibilidad está poco mapeada, así que revisa tú mismo la ruta. Las calles guardadas antes de esta versión no tienen esos datos: bórralas y descárgalas de nuevo para un mejor resultado.",
+  "fr": "Évite les escaliers, les fortes pentes et les sols irréguliers lorsque OpenStreetMap l'indique. L'accessibilité est peu cartographiée : vérifiez vous-même l'itinéraire. Les routes enregistrées avant cette version n'ont pas ces détails : supprimez-les et téléchargez-les de nouveau pour un meilleur résultat."
+ },
+ "Prefers trails and paths, and uses roads only when it has to.": {
+  "es": "Prefiere senderos y caminos, y usa carreteras solo cuando es necesario.",
+  "fr": "Privilégie les sentiers et les chemins, et n'emprunte les routes qu'en cas de nécessité."
+ },
+ "Drive roads, plus tracks. Respects \"no motorcycles\" where it is mapped.": {
+  "es": "Las mismas carreteras que en coche, más pistas. Respeta «prohibido motos» donde esté mapeado.",
+  "fr": "Les mêmes routes qu'en voiture, plus les pistes. Respecte l'interdiction aux motos lorsqu'elle est cartographiée."
+ },
+ "Passes no mapped cameras": {
+  "es": "No pasa por cámaras mapeadas",
+  "fr": "Ne passe par aucune caméra cartographiée"
+ },
+ "Passes 1 mapped camera": {
+  "es": "Pasa por 1 cámara mapeada",
+  "fr": "Passe devant 1 caméra cartographiée"
+ },
+ "Passes %@ mapped cameras": {
+  "es": "Pasa por %@ cámaras mapeadas",
+  "fr": "Passe devant %@ caméras cartographiées"
+ },
+ "Mapped cameras": {
+  "es": "Cámaras mapeadas",
+  "fr": "Caméras cartographiées"
+ },
+ "Saved for %@ squares.": {
+  "es": "Guardadas para %@ cuadrículas.",
+  "fr": "Enregistrées pour %@ carrés."
+ },
+ "Not saved yet.": {
+  "es": "Aún no guardadas.",
+  "fr": "Pas encore enregistrées."
+ },
+ "Download cameras for saved roads": {
+  "es": "Descargar cámaras para las calles guardadas",
+  "fr": "Télécharger les caméras des routes enregistrées"
+ },
+ "Update cameras for saved roads": {
+  "es": "Actualizar cámaras de las calles guardadas",
+  "fr": "Mettre à jour les caméras des routes enregistrées"
+ },
+ "Delete saved cameras": {
+  "es": "Borrar cámaras guardadas",
+  "fr": "Supprimer les caméras enregistrées"
+ },
+ "No route found. Either you or the place is outside the saved roads, or they aren't connected for this way of travelling.": {
+  "es": "No se encontró ruta. O tú o el lugar están fuera de las calles guardadas, o no están conectados para este modo de viaje.",
+  "fr": "Aucun itinéraire trouvé. Vous ou le lieu êtes hors des routes enregistrées, ou elles ne sont pas reliées pour ce mode de déplacement."
+ },
+ "Surveillance cameras (OpenStreetMap)": {
+  "es": "Cámaras de vigilancia (OpenStreetMap)",
+  "fr": "Caméras de surveillance (OpenStreetMap)"
+ },
+ "Get mapped cameras near here": {
+  "es": "Obtener cámaras mapeadas cerca",
+  "fr": "Obtenir les caméras cartographiées à proximité"
+ },
+ "Downloading mapped cameras…": {
+  "es": "Descargando cámaras mapeadas…",
+  "fr": "Téléchargement des caméras cartographiées…"
+ },
+ "Pocket Calculators": {
+  "es": "Calculadoras de bolsillo",
+  "fr": "Calculatrices de poche"
+ },
+ "Unit Converter": {
+  "es": "Conversor de unidades",
+  "fr": "Convertisseur d'unités"
+ },
+ "Voltage Drop": {
+  "es": "Caída de tensión",
+  "fr": "Chute de tension"
+ },
+ "Area & Volume": {
+  "es": "Área y volumen",
+  "fr": "Surface et volume"
+ },
+ "Rope Working Load": {
+  "es": "Carga de trabajo de cuerda",
+  "fr": "Charge de travail d'une corde"
+ },
+ "Measure": {
+  "es": "Magnitud",
+  "fr": "Grandeur"
+ },
+ "Length": {
+  "es": "Longitud",
+  "fr": "Longueur"
+ },
+ "Weight": {
+  "es": "Peso",
+  "fr": "Poids"
+ },
+ "Volume": {
+  "es": "Volumen",
+  "fr": "Volume"
+ },
+ "Temperature": {
+  "es": "Temperatura",
+  "fr": "Température"
+ },
+ "Pressure": {
+  "es": "Presión",
+  "fr": "Pression"
+ },
+ "Value": {
+  "es": "Valor",
+  "fr": "Valeur"
+ },
+ "To": {
+  "es": "A",
+  "fr": "Vers"
+ },
+ "Enter a number.": {
+  "es": "Escribe un número.",
+  "fr": "Saisissez un nombre."
+ },
+ "Enter a number above zero.": {
+  "es": "Escribe un número mayor que cero.",
+  "fr": "Saisissez un nombre supérieur à zéro."
+ },
+ "One-way length": {
+  "es": "Longitud de ida",
+  "fr": "Longueur aller"
+ },
+ "Current (A)": {
+  "es": "Corriente (A)",
+  "fr": "Courant (A)"
+ },
+ "Supply voltage (V)": {
+  "es": "Tensión de alimentación (V)",
+  "fr": "Tension d'alimentation (V)"
+ },
+ "Wire gauge (AWG)": {
+  "es": "Calibre (AWG)",
+  "fr": "Calibre (AWG)"
+ },
+ "Largest drop allowed": {
+  "es": "Caída máxima permitida",
+  "fr": "Chute maximale admise"
+ },
+ "Drop": {
+  "es": "Caída",
+  "fr": "Chute"
+ },
+ "Thinnest wire within %@ (voltage drop only): AWG %@": {
+  "es": "Cable más fino dentro del %@ (solo caída de tensión): AWG %@",
+  "fr": "Fil le plus fin sous %@ (chute de tension seulement) : AWG %@"
+ },
+ "No gauge up to 4/0 meets that.": {
+  "es": "Ningún calibre hasta 4/0 lo cumple.",
+  "fr": "Aucun calibre jusqu'à 4/0 ne convient."
+ },
+ "Solid copper at 20 °C. This does not say the wire can safely carry the current.": {
+  "es": "Cobre macizo a 20 °C. Esto no indica que el cable pueda llevar la corriente con seguridad.",
+  "fr": "Cuivre massif à 20 °C. Cela n'indique pas que le fil supporte ce courant sans danger."
+ },
+ "Shape": {
+  "es": "Forma",
+  "fr": "Forme"
+ },
+ "Box": {
+  "es": "Caja",
+  "fr": "Boîte"
+ },
+ "Cylinder": {
+  "es": "Cilindro",
+  "fr": "Cylindre"
+ },
+ "Circle": {
+  "es": "Círculo",
+  "fr": "Cercle"
+ },
+ "Width": {
+  "es": "Ancho",
+  "fr": "Largeur"
+ },
+ "Height": {
+  "es": "Altura",
+  "fr": "Hauteur"
+ },
+ "Diameter": {
+  "es": "Diámetro",
+  "fr": "Diamètre"
+ },
+ "US gallons": {
+  "es": "Galones de EE. UU.",
+  "fr": "Gallons US"
+ },
+ "Litres": {
+  "es": "Litros",
+  "fr": "Litres"
+ },
+ "Water weight": {
+  "es": "Peso del agua",
+  "fr": "Poids de l'eau"
+ },
+ "Breaking strength": {
+  "es": "Carga de rotura",
+  "fr": "Charge de rupture"
+ },
+ "Safety factor": {
+  "es": "Factor de seguridad",
+  "fr": "Coefficient de sécurité"
+ },
+ "Knotted": {
+  "es": "Con nudo",
+  "fr": "Avec nœud"
+ },
+ "Working load": {
+  "es": "Carga de trabajo",
+  "fr": "Charge de travail"
+ },
+ "Use the breaking strength on the rope's label; the result is in the same unit. A knot is taken to halve the rope's strength.": {
+  "es": "Usa la carga de rotura de la etiqueta; el resultado sale en la misma unidad. Se supone que un nudo reduce la resistencia a la mitad.",
+  "fr": "Prenez la charge de rupture de l'étiquette ; le résultat est dans la même unité. Un nœud est supposé diviser la résistance par deux."
+ },
+ "Not for lifting or holding people.": {
+  "es": "No usar para levantar o sostener personas.",
+  "fr": "Ne pas utiliser pour soulever ou retenir des personnes."
  }
 }

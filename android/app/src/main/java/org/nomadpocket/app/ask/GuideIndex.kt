@@ -49,7 +49,7 @@ class GuideIndex(private val passages: List<Entry>) {
                 matched = true
                 score += idf.getValue(t) * (TITLE_WEIGHT * part(ft, e.titleLength, avgTitle) + part(fb, e.bodyLength, avgBody))
             }
-            if (matched) AskPassage(SourceRef.Guide(e.guide.file), GUIDE_SOURCE, e.guide.title, e.body, score) else null
+            if (matched) AskPassage(SourceRef.Guide(e.guide.file), GUIDE_SOURCE, e.guide.title, e.body, score, e.guide.keywords.joinToString(" ")) else null
         }.sortedByDescending { it.score }.take(limit)
     }
 
@@ -78,7 +78,7 @@ class GuideIndex(private val passages: List<Entry>) {
             cached ?: run {
                 val library = GuideLibrary.get(context)
                 build(library.allGuides) { g ->
-                    runCatching { context.assets.open("${GuideLibrary.ROOT}/${g.file}").bufferedReader().use { it.readText() } }.getOrNull()
+                    runCatching { context.assets.open("${GuideLibrary.ROOT}/${g.file}").bufferedReader().use { org.nomadpocket.mesh.RadioNaming.scrub(it.readText()) } }.getOrNull()
                 }
             }.also { cached = it }
         }

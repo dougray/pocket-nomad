@@ -189,7 +189,7 @@ fun statusTitle(state: MeshConnectionState): String = when (state) {
 }
 
 fun statusSubtitle(state: MeshConnectionState, radio: MeshRadioInfo): String = when (state) {
-    MeshConnectionState.Idle -> "Tap to find your Meshtastic or MeshCore radio."
+    MeshConnectionState.Idle -> "Tap to find your LoRa mesh or MeshCore radio."
     MeshConnectionState.Scanning -> "Keep the radio close and switched on."
     is MeshConnectionState.Connecting -> "If Android asks for a PIN, read it off the radio's screen."
     is MeshConnectionState.Syncing -> "Downloading the node list and settings."

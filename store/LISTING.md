@@ -48,7 +48,7 @@ treats another project's trademark in the keywords as a 5.2.1 / 2.3.7 problem.
 > • Save pins for water, shelter and rally points
 >
 > MESH
-> • Text people nearby with no cell network through a LoRa mesh radio (sold separately) running Meshtastic® or MeshCore firmware, paired over Bluetooth
+> • Text people nearby with no cell network through a LoRa mesh radio (sold separately), including MeshCore radios, paired over Bluetooth
 > • Send an SOS with your coordinates, see nearby radios on the map
 > • Optional coverage scanner shows where your mesh reaches, using your phone's GPS. Off by default; nothing is shared unless you export it, and private zones are always removed first
 > • Drive mode keeps mapping with the phone locked in a car mount, and its ping test marks where your messages actually get through
@@ -65,7 +65,7 @@ treats another project's trademark in the keywords as a 5.2.1 / 2.3.7 problem.
 >
 > Pocket Nomad is not a medical device and doesn't replace professional care or first-aid training. In an emergency, call your local emergency number first if you can.
 >
-> Meshtastic® is a registered trademark of Meshtastic LLC. MeshCore is a trademark of its owners. Pocket Nomad is an independent app and is not affiliated with or endorsed by either project.
+> MeshCore is a trademark of its owners. Pocket Nomad is an independent app and is not affiliated with or endorsed by the MeshCore project.
 
 **What's New** (version 1.0): leave blank for the first release.
 

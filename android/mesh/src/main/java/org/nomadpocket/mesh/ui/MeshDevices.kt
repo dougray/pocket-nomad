@@ -126,8 +126,8 @@ fun MeshDevicesScreen(onConnected: () -> Unit) {
                     }
                     hint?.let { MeshInfoCard(Icons.Filled.NoEncryption, "Pairing problem (${fw.displayName})", it, MeshColors.danger) }
                 }
-                Text(if (free) "You can connect one Meshtastic and one MeshCore radio at the same time."
-                    else "Both slots are in use (one Meshtastic, one MeshCore). Picking another radio replaces the one of the same kind.",
+                Text(if (free) "You can connect one LoRa mesh and one MeshCore radio at the same time."
+                    else "Both slots are in use (one LoRa mesh, one MeshCore). Picking another radio replaces the one of the same kind.",
                     fontSize = 14.sp, color = MeshColors.secondary)
             }
         }

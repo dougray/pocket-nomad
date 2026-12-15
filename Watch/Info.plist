@@ -33,6 +33,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Pocket Nomad shows your heading and coordinates on the watch, and can add the watch's location to a mesh SOS that you choose to send. Your location never leaves the watch unless you send it.</string>
+	<key>PNNeutralRadioNames</key>
+	<string>$(NEUTRAL_RADIO_NAMES)</string>
 	<key>WKApplication</key>
 	<true/>
 	<key>WKCompanionAppBundleIdentifier</key>

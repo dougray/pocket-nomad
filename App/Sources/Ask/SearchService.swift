@@ -59,8 +59,9 @@ actor SearchService {
         var hits: [SearchHit] = []
         if let guideIndex, let passages = try? guideIndex.search(query, limit: limit) {
             hits += Self.normalized(passages, boost: Self.guideBoost, query: query).map { p, score in
+                // Reference tables answer "what is the number"; an emergency guide must win a tie for the same words.
                 SearchHit(ref: .guide(path: p.path), sourceName: "Survival Guide", title: GuideStore.guide(file: p.path)?.title ?? p.title,
-                          snippet: p.snippet, body: p.body, score: score)
+                          snippet: p.snippet, body: p.body, score: p.path.hasPrefix("reference/") ? score * Self.referenceFactor : score)
             }
         }
         for (id, index) in bookIndexes {
@@ -74,6 +75,7 @@ actor SearchService {
     }
 
     static let guideBoost = 1.3
+    static let referenceFactor = 0.5
 
     /// Passage scores are -bm25 (higher is better). Each is scaled against its index's
     /// best hit, then by how much of the question it covers, so a passage that only

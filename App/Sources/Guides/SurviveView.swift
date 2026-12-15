@@ -155,8 +155,16 @@ struct GuideListView: View {
     let category: GuideCategory
 
     var body: some View {
-        List(category.guides) { guide in
-            NavigationLink(value: guide) { GuideRow(guide: guide) }
+        List {
+            ForEach(Guide.grouped(category.guides)) { group in
+                Section {
+                    ForEach(group.guides) { guide in
+                        NavigationLink(value: guide) { GuideRow(guide: guide) }
+                    }
+                } header: {
+                    if let name = group.name { Text(verbatim: name) }
+                }
+            }
         }
         .navigationTitle(category.title)
     }

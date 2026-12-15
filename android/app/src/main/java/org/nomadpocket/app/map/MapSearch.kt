@@ -7,6 +7,7 @@
 package org.nomadpocket.app.map
 
 import org.nomadpocket.i18n.tr
+import org.nomadpocket.i18n.trf
 
 import android.content.Context
 import android.hardware.Sensor
@@ -301,28 +302,42 @@ fun DirectionsDialog(name: String, latitude: Double, longitude: Double, here: Sh
     var radius by remember { mutableStateOf(10.0) }
     var avoidHighways by remember { mutableStateOf(prefs.getBoolean("avoidHighways", false)) }
     var avoidUnpaved by remember { mutableStateOf(prefs.getBoolean("avoidUnpaved", false)) }
-    val routePrefs = RoutePrefs(avoidHighways && mode == TravelMode.CAR, avoidUnpaved)
+    var avoidCameras by remember { mutableStateOf(prefs.getBoolean("avoidCameras", false)) }
+    val cameraStore = remember { CameraStore.get(context) }
+    val cstate by cameraStore.state.collectAsState()
+    val routePrefs = RoutePrefs(avoidHighways && mode.isMotor, avoidUnpaved && mode.canAvoidUnpaved, avoidCameras)
     val metric = remember { ConditionsFormat.current().metric }
     val scope = rememberCoroutineScope()
 
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Directions to $name") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     TravelMode.entries.forEach { m ->
-                        FilterChip(selected = mode == m, onClick = { mode = m; prefs.edit().putString("travelMode", m.name).apply(); route = null; note = "" }, label = { Text(m.label) })
+                        FilterChip(selected = mode == m, onClick = { mode = m; prefs.edit().putString("travelMode", m.name).apply(); route = null; note = "" }, label = { Text(tr(m.label)) })
                     }
                 }
-                if (mode != TravelMode.FOOT) {
-                    if (mode == TravelMode.CAR) Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(tr("Avoid highways"), Modifier.weight(1f))
-                        Switch(avoidHighways, { avoidHighways = it; route = null; prefs.edit().putBoolean("avoidHighways", it).apply() })
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(tr("Avoid dirt and gravel"), Modifier.weight(1f))
-                        Switch(avoidUnpaved, { avoidUnpaved = it; route = null; prefs.edit().putBoolean("avoidUnpaved", it).apply() })
-                    }
+                when (mode) {
+                    TravelMode.WHEELCHAIR -> "Avoids steps, steep slopes and rough ground where OpenStreetMap says so. Accessibility is thinly mapped, so check the route yourself. Roads saved before this version lack the details: delete and download them again for the best result."
+                    TravelMode.HIKE -> "Prefers trails and paths, and uses roads only when it has to."
+                    TravelMode.MOTORCYCLE -> "Drive roads, plus tracks. Respects \"no motorcycles\" where it is mapped."
+                    else -> null
+                }?.let { Text(tr(it), style = MaterialTheme.typography.bodySmall) }
+                if (mode.isMotor) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(tr("Avoid highways"), Modifier.weight(1f))
+                    Switch(avoidHighways, { avoidHighways = it; route = null; prefs.edit().putBoolean("avoidHighways", it).apply() })
                 }
+                if (mode.canAvoidUnpaved) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(tr("Avoid dirt and gravel"), Modifier.weight(1f))
+                    Switch(avoidUnpaved, { avoidUnpaved = it; route = null; prefs.edit().putBoolean("avoidUnpaved", it).apply() })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(tr("Avoid mapped cameras"), Modifier.weight(1f))
+                    Switch(avoidCameras, { avoidCameras = it; route = null; prefs.edit().putBoolean("avoidCameras", it).apply() })
+                }
+                Text(tr(if (cstate.cellCount == 0) "Needs camera data: download it below. Only cameras mapped in OpenStreetMap are known, and many are not."
+                        else "Steers around surveillance cameras that volunteers have mapped in OpenStreetMap. Many cameras are not mapped, so this lowers the number you pass; it cannot promise none."),
+                    style = MaterialTheme.typography.bodySmall)
                 if (state.cellCount == 0) {
                     Text(tr("Directions work with no signal once the roads around you are saved. Download them while you have signal."), style = MaterialTheme.typography.bodySmall)
                     if (here != null) {
@@ -342,7 +357,7 @@ fun DirectionsDialog(name: String, latitude: Double, longitude: Double, here: Sh
                         planning = true; note = ""
                         scope.launch {
                             route = store.plan(mode, here!!, ShapePoint(latitude, longitude), routePrefs)
-                            if (route == null) note = "No route found. Either you or the place is outside the saved roads, or they aren't connected for ${mode.label.lowercase()}ing."
+                            if (route == null) note = org.nomadpocket.i18n.Language.translate("No route found. Either you or the place is outside the saved roads, or they aren't connected for this way of travelling.")
                             planning = false
                         }
                     }) { Text(if (planning) "Planning…" else "Plan route from where I am") }
@@ -352,6 +367,9 @@ fun DirectionsDialog(name: String, latitude: Double, longitude: Double, here: Sh
                 route?.let { r ->
                     val mins = Math.round(r.seconds / 60).toInt()
                     Text("${ShapeMath.distanceText(r.meters, metric)} · ${if (mins < 60) "${maxOf(1, mins)} min" else "${mins / 60} h ${mins % 60} min"}", style = MaterialTheme.typography.titleMedium)
+                    r.cameras?.let { n ->
+                        Text(when (n) { 0 -> tr("Passes no mapped cameras"); 1 -> tr("Passes 1 mapped camera"); else -> trf("Passes %@ mapped cameras", n.toString()) }, style = MaterialTheme.typography.bodySmall)
+                    }
                     Button(onClick = {
                         NavigationState.start(name, r, ShapePoint(latitude, longitude), mode, routePrefs) { m, p, a, b -> store.plan(m, a, b, p) }
                         onDismiss()
@@ -364,6 +382,16 @@ fun DirectionsDialog(name: String, latitude: Double, longitude: Double, here: Sh
                     Text("${state.cellCount} squares (each about 5 km) saved on this phone.", style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = { store.deleteAll(); route = null }) { Text(tr("Delete saved roads"), color = MaterialTheme.colorScheme.error) }
                 }
+                Text(tr("Mapped cameras"), style = MaterialTheme.typography.titleSmall)
+                Text(if (cstate.cellCount > 0) trf("Saved for %@ squares.", cstate.cellCount.toString()) else tr("Not saved yet."), style = MaterialTheme.typography.bodySmall)
+                if (state.cellCount > 0) {
+                    OutlinedButton(onClick = { scope.launch { cameraStore.downloadForSavedRoads(store) } }, enabled = !cstate.downloading) {
+                        Text(if (cstate.downloading) tr("Downloading mapped cameras…") else tr(if (cstate.cellCount == 0) "Download cameras for saved roads" else "Update cameras for saved roads"))
+                    }
+                    if (cstate.downloading) LinearProgressIndicator(progress = { cstate.progress }, Modifier.fillMaxWidth())
+                }
+                if (cstate.message.isNotEmpty() && !cstate.downloading) Text(cstate.message, style = MaterialTheme.typography.bodySmall)
+                if (cstate.cellCount > 0) TextButton(onClick = { cameraStore.deleteAll(); route = null }) { Text(tr("Delete saved cameras"), color = MaterialTheme.colorScheme.error) }
                 Text(tr("Roads and paths: OpenStreetMap contributors (ODbL), downloaded through the Overpass service. Routes are estimates: check conditions, closures and private land yourself."),
                     style = MaterialTheme.typography.labelSmall)
             }

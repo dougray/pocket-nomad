@@ -82,7 +82,7 @@ android/
 │                       and full-text search (NomadSearch), the book shelf and on-phone indexer
 ├── llm/      :llm      llama.cpp built with the NDK behind a small JNI wrapper: load a GGUF
 │                       model, stream an answer as a Kotlin Flow, cancel, free
-├── mesh/     :mesh     the radio layer: Meshtastic + MeshCore over Bluetooth LE, messages,
+├── mesh/     :mesh     the radio layer: LoRa mesh + MeshCore over Bluetooth LE, messages,
 │                       SOS, coverage recording, drive mode, and the Mesh and Coverage screens
 └── wear/     :wear     the standalone Wear OS app (depends only on :core)
 ```
@@ -95,7 +95,7 @@ android/
   `Mesh.repository.nodes` and `.coverage` (StateFlows the map draws), `OptOut.optsOut`
   (the ⛔ 🛑 🚫 "don't map me" check), and the `MeshScreen` and `CoverageScreen`
   composables.
-- **Two radios at once** (`:mesh` `MeshRadios`): one Meshtastic and one MeshCore radio
+- **Two radios at once** (`:mesh` `MeshRadios`): one LoRa mesh and one MeshCore radio
   can be connected together. Each firmware has a slot with its own `MeshService`
   (its own `MeshBleTransport`, so its own GATT connection, operation queue, MTU and
   connection priority, plus its own handshake, nodes, channels, chat, prefs under
@@ -208,12 +208,12 @@ so the FTS5 checks run against the same SQLite sources and flags as the app.
 | Offline map areas | Region .pmtiles from the pack script or Library › Get Content | ✓ Save the area on screen (OfflineManager), with a size estimate and delete |
 | Pins (water, shelter, rally, medical, supplies, danger, other), list, delete | ✓ | ✓ |
 | Live mesh radios on the map | ✓ | ✓ From `:mesh` |
-| Coverage layer: my recordings and pings | ✓ | ✓ Ringed by network; Both / Meshtastic / MeshCore filter in Layers |
+| Coverage layer: my recordings and pings | ✓ | ✓ Ringed by network; Both / LoRa mesh / MeshCore filter in Layers |
 | Coverage layer: "what sharing would publish" hexagons | ✓ | ✓ From `:mesh`'s privacy filter (`CoverageStore.sharedCells`) |
 | Known radios from meshmap.net and map.meshcore.io | ✓ | ✓ Same parsing, radius, opt-out and wording |
 | Mesh: chat, DMs, nodes, SOS, coverage scanner, drive mode | ✓ | `:mesh` (see its own docs) |
-| Two radios at once (one Meshtastic + one MeshCore) | ✓ Not yet tried with real radios | ✓ See [Two radios](#two-radios). Not yet tried with real radios |
-| Radio settings: MeshCore frequency/presets, Meshtastic region/preset | ✓ | ✓ See [Radio settings](#radio-settings). Not yet tried with real radios |
+| Two radios at once (one LoRa mesh + one MeshCore) | ✓ Not yet tried with real radios | ✓ See [Two radios](#two-radios). Not yet tried with real radios |
+| Radio settings: MeshCore frequency/presets, LoRa mesh region/preset | ✓ | ✓ See [Radio settings](#radio-settings). Not yet tried with real radios |
 | Settings: always dark, privacy summary, licences | ✓ | ✓ |
 | Library: Kiwix .zim books, reader, delete | ✓ | ✓ Same ZIM reader, ported (ZIM 5 and 6, old and new namespaces, xz/zstd/zlib) |
 | Library: full-text search across books | ✓ | ✓ Prebuilt `.nomadidx` or built on the phone (books up to 200,000 articles automatically, bigger on request) |
@@ -238,7 +238,7 @@ so the FTS5 checks run against the same SQLite sources and flags as the app.
 
 ## Two radios
 
-One Meshtastic and one MeshCore radio can be connected at the same time, mainly so
+One LoRa mesh and one MeshCore radio can be connected at the same time, mainly so
 the coverage scanner and drive mode map both networks in one drive.
 
 - **Slots:** at most one radio per firmware. Picking a second radio of the same
@@ -248,8 +248,8 @@ the coverage scanner and drive mode map both networks in one drive.
 - **Remembered and reconnected:** both radios are remembered and both reconnect at
   launch. The old single remembered radio (and its history, blocked list and
   drive-mode ping target) moves once into the slot of the firmware saved with its
-  history, or Meshtastic if none was saved (`MeshRadios.migrate`).
-- **Mesh tab:** a Radios section with a card per radio (firmware badge, Meshtastic
+  history, or LoRa mesh if none was saved (`MeshRadios.migrate`).
+- **Mesh tab:** a Radios section with a card per radio (firmware badge, LoRa mesh
   green `#66d978`, MeshCore blue `#408cfa`, as on the map; state; battery when the
   radio reports it; Disconnect or Reconnect; Forget) and "Add a radio" while a slot
   is free. Each network has its own channel tile and direct messages, labelled with
@@ -261,7 +261,7 @@ the coverage scanner and drive mode map both networks in one drive.
   its firmware (it always has, so older files load unchanged); the 20 s per-node
   limit counts per network. On the map, recordings and pings are ringed in their
   network's colour, shared hexagons are outlined green, blue or white (both), and
-  Layers has a Both / Meshtastic / MeshCore filter with counts in the legend. Live
+  Layers has a Both / LoRa mesh / MeshCore filter with counts in the legend. Live
   radios heard by either radio show in their network's colour. The export keeps
   its fields; each hexagon's `firmware` list says which networks were heard there.
 - **Drive mode:** the foreground service keeps both links up; each radio pings on
@@ -299,7 +299,7 @@ commands in `MeshService` (`applyMeshCore`, `applyMeshtastic`).
   bandwidth steps 7.8–500 kHz, SF 5–12, CR 5–8, power −9 dBm to the radio's maximum).
   The firmware's own default is 869.618 MHz, 62.5 kHz, SF8, CR5, which is why a new
   radio in the US hears nothing.
-- **Meshtastic** (field numbers from meshtastic/protobufs `admin.proto`,
+- **LoRa mesh** (field numbers from meshtastic/protobufs `admin.proto`,
   `config.proto`): an AdminMessage on ADMIN_APP (6) to the radio's own node asks
   `get_config_request = LORA_CONFIG`; the reply carries the LoRa config and an
   8-byte `session_passkey`, which goes back with `set_config { lora }`. The whole

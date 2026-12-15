@@ -43,7 +43,12 @@ class AskSearch(private val guides: GuideIndex?, private val books: BookPassageS
     /** Best passages across all sources, best first. */
     fun search(question: String, limit: Int = 8): List<AskPassage> {
         val hits = mutableListOf<AskPassage>()
-        guides?.let { hits += normalized(it.search(question, limit), GUIDE_BOOST, question) }
+        guides?.let {
+            hits += normalized(it.search(question, limit), GUIDE_BOOST, question).map { p ->
+                // Reference tables answer "what is the number"; an emergency guide must win when both match.
+                if ((p.ref as? SourceRef.Guide)?.path?.startsWith("reference/") == true) p.copy(score = p.score * REFERENCE_FACTOR) else p
+            }
+        }
         // Book scores arrive already normalised per index (see BookPassageSource).
         hits += runCatching { books.passages(question, limit) }.getOrDefault(emptyList())
         return hits.sortedByDescending { it.score }.take(limit)
@@ -51,6 +56,7 @@ class AskSearch(private val guides: GuideIndex?, private val books: BookPassageS
 
     companion object {
         const val GUIDE_BOOST = 1.3
+        const val REFERENCE_FACTOR = 0.5
 
         /**
          * Scales each passage's score against its index's best hit, then by how much of
@@ -62,7 +68,7 @@ class AskSearch(private val guides: GuideIndex?, private val books: BookPassageS
             if (top == null || top <= 0) return passages.map { it.copy(score = 0.0) }
             val terms = keyTerms(query)
             return passages.map { p ->
-                val cover = coverage(terms, p.title + " " + p.body)
+                val cover = coverage(terms, p.title + " " + p.keywords + " " + p.body)
                 p.copy(score = p.score / top * boost * cover * cover)
             }
         }

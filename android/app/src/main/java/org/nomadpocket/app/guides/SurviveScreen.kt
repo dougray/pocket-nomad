@@ -237,9 +237,17 @@ fun GuideRow(guide: Guide, modifier: Modifier = Modifier) {
 @Composable
 fun GuideListScreen(modifier: Modifier, guides: List<Guide>, onGuide: (Guide) -> Unit) {
     LazyColumn(modifier) {
-        items(guides, key = { it.id }) { g ->
-            GuideRow(g, Modifier.clickable { onGuide(g) })
-            HorizontalDivider()
+        for ((group, list) in GuideLibrary.grouped(guides)) {
+            if (group != null) {
+                item(key = "group:$group") {
+                    Text(group, Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
+                        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+            items(list, key = { it.id }) { g ->
+                GuideRow(g, Modifier.clickable { onGuide(g) })
+                HorizontalDivider()
+            }
         }
     }
 }

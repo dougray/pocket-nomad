@@ -10,7 +10,7 @@ What is planned next, roughly in order. Done work lives in the git history.
   `docs/coverage/` with `tools/coverage-merge.py` and CONTRIBUTING-COVERAGE.md;
   no contributions merged yet, so it shows an empty map (demo data is a toggle).
 
-- **MeshCore radios.** The Mesh tab detects whether a paired radio runs Meshtastic
+- **MeshCore radios.** The Mesh tab detects whether a paired radio runs LoRa mesh
   or MeshCore and speaks the right protocol, so the same chats, node list and SOS
   work with either. Needs a hardware test on two Heltec V4 radios.
 
@@ -34,7 +34,7 @@ What is planned next, roughly in order. Done work lives in the git history.
      automatic deletion after N days.
 4. **Public coverage map:** a free GitHub Pages site (MapLibre, OpenStreetMap
    tiles) showing the shared hexagons with best signal and count, filterable by
-   Meshtastic/MeshCore and date. Contributors submit their filtered file by
+   LoRa mesh/MeshCore and date. Contributors submit their filtered file by
    pull request or issue, by hand. No server, nothing automatic, nothing hosted
    on the NAS.
    **Status: built** (docs/coverage/, served at www.pocketnomad.us/coverage/).

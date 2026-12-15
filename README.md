@@ -3,7 +3,7 @@
 A free, open-source iPhone app that keeps working when the network doesn't. It
 puts first aid, water and sanitation, survival and radio guides, an offline
 library, offline maps, an on-device AI that answers from that library, and a
-Meshtastic and MeshCore mesh messenger in one place, on iPhone, iPad and Apple Watch.
+LoRa mesh and MeshCore mesh messenger in one place, on iPhone, iPad and Apple Watch.
 
 Inspired by [Project NOMAD](https://www.projectnomad.us), which does this as a home
 server. Pocket Nomad is an independent project and is not affiliated with it.
@@ -28,11 +28,11 @@ Web tests: `node --test docs/app/js/tests/ docs/app/js/mesh/tests/`. Android tes
 
 | Tab | What it does | Needs a download? |
 |---|---|---|
-| **Survive** | 69 guides (first aid, water and sanitation, survival, radio and comms), 8 checklists, and tools: compass with decimal/DMS/MGRS position, SOS and Morse signal light (flash, screen, sound), bleach and boiling water calculator, Medical ID, and sunrise, sunset and moon. | No |
+| **Survive** | 71 guides (first aid, water and sanitation, survival, radio and comms), a Pocket Reference of 35 sourced pages and formulas (units, wire, fasteners, concrete, rigging, pipe, machining, solvents, earthwork, gases, elements, maps, weather, electronics), 8 checklists, and tools: compass with decimal/DMS/MGRS position, SOS and Morse signal light (flash, screen, sound), bleach and boiling water calculator, Medical ID, and sunrise, sunset and moon. | No |
 | **Ask** | Ask a question in plain words. The app finds the best passages in the guides and your books, and an on-device model answers **only from those passages**, citing them as [1], [2]. With no model it shows the passages. | Optional model |
 | **Library** | Reads Kiwix `.zim` books (WikiMed, MedlinePlus, the Post-Disaster Library, iFixit, all of Wikipedia…) and a PubMed survival-medicine pack, with title and full-text search, including the text of PDFs. | Yes, books |
-| **Map** | OpenStreetMap vector maps. A world overview (zoom 0–5) is built in; add regions for street-level detail. Drop pins for water, shelter and rally points. Mesh radios that share a position appear live (Meshtastic green, MeshCore blue, repeaters ringed), **known radios** from the public community maps can be downloaded for offline use, and a coverage layer shows where your radio has heard others and how drive-test pings went. | Regions optional |
-| **Mesh** | Text over a LoRa radio paired by Bluetooth, running **Meshtastic or MeshCore** (detected automatically): channel chat, direct messages, node list, one-tap SOS with your coordinates, blocking, an optional **coverage scanner** that records where your radio hears others (private by default; see below), and **drive mode** with a ping test. | A Meshtastic or MeshCore radio |
+| **Map** | OpenStreetMap vector maps. A world overview (zoom 0–5) is built in; add regions for street-level detail. Drop pins for water, shelter and rally points. Mesh radios that share a position appear live (LoRa mesh green, MeshCore blue, repeaters ringed), **known radios** from the public community maps can be downloaded for offline use, and a coverage layer shows where your radio has heard others and how drive-test pings went. | Regions optional |
+| **Mesh** | Text over a LoRa radio paired by Bluetooth, running **LoRa mesh or MeshCore** (detected automatically): channel chat, direct messages, node list, one-tap SOS with your coordinates, blocking, an optional **coverage scanner** that records where your radio hears others (private by default; see below), and **drive mode** with a ping test. | A LoRa mesh or MeshCore radio |
 
 Nothing is sent anywhere. The only network traffic is the downloads you start.
 See the [privacy policy](docs/PRIVACY.md); the app's App Store privacy label is
@@ -60,7 +60,7 @@ phone's own GPS, while the phone is locked in a car mount (iOS shows the
 location indicator; it runs until you turn it off). With the ping test on,
 it sends one test every 300 m, at most every 45 s:
 
-- **Meshtastic**: a tiny packet on a private app port that chat apps ignore.
+- **LoRa mesh**: a tiny packet on a private app port that chat apps ignore.
   To "any radio that repeats it" it goes one hop only; to a chosen radio it asks
   for that radio's acknowledgement.
 - **MeshCore**: a short "Pocket Nomad ping" direct message to a radio you choose
@@ -73,10 +73,10 @@ same private zones, and are exported per hexagon as `pings_reached`,
 
 ## Two radios at once
 
-Connect one Meshtastic and one MeshCore radio at the same time (iPhone and Android). Both
+Connect one LoRa mesh and one MeshCore radio at the same time (iPhone and Android). Both
 feed the coverage scanner and drive mode together, so one drive maps both networks: every
 recording and ping is tagged with its network, and Map › Layers › Coverage can show both,
-or Meshtastic only, or MeshCore only (green and blue rings, with a legend). Each network
+or LoRa mesh only, or MeshCore only (green and blue rings, with a legend). Each network
 keeps its own channel and direct messages, replies go out on the conversation's network,
 and an SOS goes out on every connected radio. Both radios are remembered and reconnect on
 their own. Nothing heard on one network is ever repeated on the other. Not yet tried with
@@ -85,7 +85,7 @@ two real radios at once.
 ## Known radios
 
 Map › Layers › Download known radios fetches the public lists from
-[meshmap.net](https://meshmap.net) (Meshtastic radios heard by the official MQTT
+[meshmap.net](https://meshmap.net) (LoRa mesh radios heard by the official MQTT
 server) and [map.meshcore.io](https://map.meshcore.io) (MeshCore adverts), keeps the
 radios within 50–400 km of you, and shows them offline. Your location is not sent.
 Radios with ⛔, 🛑 or 🚫 in their name, the community "don't map me" sign, are
@@ -177,7 +177,7 @@ Captions live at the top of the script. Brand colours come from the logo: amber
 - `tools`: vendor fetch, the llama embed build phase, and the pack script.
 
 The ZIM reader is written from the [openZIM spec](https://wiki.openzim.org/wiki/ZIM_file_format),
-not from libzim, and the Meshtastic and MeshCore support are small hand-written
+not from libzim, and the LoRa mesh and MeshCore support are small hand-written
 codecs (MeshCore's from its MIT-licensed companion protocol docs), so the whole
 app can stay Apache-2.0. Planned work is in `docs/ROADMAP.md`.
 

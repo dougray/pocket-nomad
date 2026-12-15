@@ -1282,7 +1282,7 @@ final class MeshService {
             (to, channel) = (MeshConstants.broadcastNum, i)
         case .direct(let n):
             guard let prefix = l.nodes[n]?.publicKeyPrefix else {
-                notice = RadioNaming.pick("This contact has no MeshCore key yet. Wait until its radio is heard, then try again.", "This contact has no key yet. Wait until its radio is heard, then try again.")
+                notice = String(localized: "This contact has no MeshCore key yet. Wait until its radio is heard, then try again.")
                 return false
             }
             frame = MeshCoreCommand.sendText(text, toKeyPrefix: prefix, date: now)

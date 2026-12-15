@@ -11,12 +11,31 @@ import Foundation
 import Observation
 
 enum TravelMode: String, CaseIterable, Identifiable, Sendable {
-    case foot, bike, car
+    case foot, hike, wheelchair, bike, car, motorcycle
     var id: Self { self }
-    var label: String { switch self { case .foot: "Walk"; case .bike: "Bike"; case .car: "Drive" } }
-    var symbol: String { switch self { case .foot: "figure.walk"; case .bike: "bicycle"; case .car: "car.fill" } }
+    var label: String {
+        switch self {
+        case .foot: "Walk"; case .hike: "Hike"; case .wheelchair: "Wheelchair or stroller"
+        case .bike: "Bike"; case .car: "Drive"; case .motorcycle: "Motorcycle"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .foot: "figure.walk"; case .hike: "figure.hiking"; case .wheelchair: "figure.roll"
+        case .bike: "bicycle"; case .car: "car.fill"; case .motorcycle: "motorcycle.fill"
+        }
+    }
 
-    /// Typical speed in m/s on a road of this class.
+    /// Cars and motorcycles: motorways exist for them, one-way streets bind them, "avoid highways" applies.
+    var isMotor: Bool { self == .car || self == .motorcycle }
+    /// People on foot, trail or wheels ignore one-way signs (they are for vehicles).
+    var isOnFoot: Bool { self == .foot || self == .hike || self == .wheelchair }
+    /// "Avoid dirt and gravel" makes sense for the vehicles that can leave the pavement.
+    var canAvoidUnpaved: Bool { self == .bike || isMotor }
+    /// The fastest this mode ever goes, for the A* heuristic.
+    var topSpeed: Double { isMotor ? 29 : self == .bike ? 4.5 : 1.34 }
+
+    /// Typical speed in m/s on a road of this class, ignoring tags (nil = not allowed).
     func speed(highway: String) -> Double? {
         switch self {
         case .foot:
@@ -24,13 +43,25 @@ enum TravelMode: String, CaseIterable, Identifiable, Sendable {
             case "motorway", "motorway_link", "trunk", "trunk_link": return nil
             default: return 1.34
             }
+        case .hike:
+            switch highway {
+            case "motorway", "motorway_link", "trunk", "trunk_link": return nil
+            case "steps": return 0.7
+            case "path", "track", "bridleway", "footway": return 1.25
+            default: return 1.34
+            }
+        case .wheelchair:
+            switch highway {
+            case "motorway", "motorway_link", "trunk", "trunk_link", "steps", "track", "path", "bridleway": return nil
+            default: return 1.0
+            }
         case .bike:
             switch highway {
             case "motorway", "motorway_link", "trunk", "trunk_link", "steps": return nil
             case "path", "track", "footway", "pedestrian": return 3.0
             default: return 4.5
             }
-        case .car:
+        case .car, .motorcycle:
             switch highway {
             case "motorway": return 29
             case "motorway_link", "trunk": return 22
@@ -39,9 +70,43 @@ enum TravelMode: String, CaseIterable, Identifiable, Sendable {
             case "tertiary", "tertiary_link": return 12
             case "residential", "unclassified", "living_street": return 9
             case "service": return 5
-            case "track": return 4
+            case "track": return self == .motorcycle ? 5 : 4
             default: return nil // footways, paths, steps, cycleways, pedestrian
             }
+        }
+    }
+
+    /// Speed on one mapped way, applying its tags (nil = this mode may not use it).
+    func speed(for w: RoadWay) -> Double? {
+        switch self {
+        case .wheelchair:
+            if w.wheelchair == "no" { return nil }
+            if let i = w.incline, i > RoadWay.wheelchairMaxIncline { return nil }
+            if let sm = w.smoothness, RoadWay.roughSmoothness.contains(sm) { return nil }
+            if w.unpaved ?? false { return nil }
+            if let v = speed(highway: w.highway) { return v }
+            return w.wheelchair == "yes" ? 1.0 : nil // a path is only a way for wheels when someone mapped it as one
+        case .motorcycle:
+            if w.motorcycle == "no" { return nil }
+            if let v = speed(highway: w.highway) { return v }
+            return w.motorcycle == "yes" && w.highway == "path" ? 3 : nil
+        default:
+            return speed(highway: w.highway)
+        }
+    }
+
+    /// Cost added on top of travel time to steer the route (never counted as trip time).
+    func extraCost(for w: RoadWay, seconds: Double) -> Double {
+        switch self {
+        case .hike:
+            // Prefer trails and paths: roads cost half as much again.
+            return ["path", "track", "bridleway", "footway", "steps", "pedestrian", "cycleway"].contains(w.highway) ? 0 : seconds * 0.5
+        case .wheelchair:
+            var extra = 0.0
+            if w.wheelchair == "limited" { extra += seconds }
+            if let sm = w.smoothness, sm == "intermediate" { extra += seconds * 0.5 }
+            return extra
+        default: return 0
         }
     }
 }
@@ -56,12 +121,30 @@ struct RoadWay: Codable, Equatable, Sendable {
     var lon: [Double]
     /// Dirt, gravel or a track (nil in older saved squares).
     var unpaved: Bool? = nil
+    /// Accessibility and vehicle tags (nil in squares saved before 0.9.13, or when OSM has nothing).
+    var wheelchair: String? = nil
+    /// Steepness as an absolute percent, when mapped.
+    var incline: Double? = nil
+    var smoothness: String? = nil
+    var motorcycle: String? = nil
+
+    static let wheelchairMaxIncline = 8.0
+    static let roughSmoothness: Set<String> = ["bad", "very_bad", "horrible", "very_horrible", "impassable"]
+
+    /// "10%", "-6", "4 %" to 10, 6, 4. Words ("up", "down") and anything else give nil.
+    static func parseIncline(_ text: String?) -> Double? {
+        guard let t = text?.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "%", with: "").trimmingCharacters(in: .whitespaces),
+              let v = Double(t) else { return nil }
+        return abs(v)
+    }
 }
 
 /// What a route should steer clear of.
 struct RoutePrefs: Equatable, Hashable, Sendable {
     var avoidHighways = false
     var avoidUnpaved = false
+    /// Steer around mapped surveillance cameras (a soft preference, not a ban).
+    var avoidCameras = false
 }
 
 struct RouteStep: Equatable, Sendable {
@@ -76,6 +159,8 @@ struct Route: Equatable, Sendable {
     var meters: Double
     var seconds: Double
     var steps: [RouteStep]
+    /// Mapped cameras within reach of the route, or nil when no camera data is saved.
+    var cameras: Int? = nil
 }
 
 enum Overpass {
@@ -99,24 +184,31 @@ enum Overpass {
             let oneway = (tags["oneway"] as? String).map { $0 == "yes" || $0 == "true" || $0 == "1" } ?? (hw == "motorway" || tags["junction"] as? String == "roundabout")
             return RoadWay(id: id, highway: hw, name: (tags["name"] as? String) ?? (tags["ref"] as? String) ?? "",
                            oneway: oneway, nodes: nodes.map(\.int64Value),
-                           lat: geom.map { (((($0["lat"] as? Double) ?? 0) * 1e6).rounded()) / 1e6 }, lon: geom.map { (((($0["lon"] as? Double) ?? 0) * 1e6).rounded()) / 1e6 })
+                           lat: geom.map { (((($0["lat"] as? Double) ?? 0) * 1e6).rounded()) / 1e6 }, lon: geom.map { (((($0["lon"] as? Double) ?? 0) * 1e6).rounded()) / 1e6 },
+                           unpaved: unpaved ? true : nil,
+                           wheelchair: tags["wheelchair"] as? String, incline: RoadWay.parseIncline(tags["incline"] as? String),
+                           smoothness: tags["smoothness"] as? String, motorcycle: tags["motorcycle"] as? String)
         }
     }
 }
 
 /// A road graph for one travel mode.
 struct RoadGraph: Sendable {
-    struct Edge: Sendable { var to: Int; var meters: Double; var seconds: Double; var way: Int }
+    /// `seconds` is real travel time. `penalty` is extra routing cost only (trails preferred, cameras avoided).
+    struct Edge: Sendable { var to: Int; var meters: Double; var seconds: Double; var way: Int; var penalty: Double = 0 }
     private(set) var coords: [MapShape.Coordinate] = []
     private(set) var adjacency: [[Edge]] = []
     private(set) var ways: [RoadWay]
     let mode: TravelMode
     let prefs: RoutePrefs
+    /// Saved cameras, used to count how many a route passes (and to steer around them when asked).
+    let cameras: CameraIndex?
 
-    init(ways: [RoadWay], mode: TravelMode, prefs: RoutePrefs = RoutePrefs()) {
+    init(ways: [RoadWay], mode: TravelMode, prefs: RoutePrefs = RoutePrefs(), cameras: CameraIndex? = nil) {
         self.ways = ways
         self.mode = mode
         self.prefs = prefs
+        self.cameras = cameras
         var index: [Int64: Int] = [:]
         func node(_ id: Int64, _ lat: Double, _ lon: Double) -> Int {
             if let i = index[id] { return i }
@@ -127,15 +219,19 @@ struct RoadGraph: Sendable {
             return i
         }
         for (wi, w) in ways.enumerated() {
-            guard let speed = mode.speed(highway: w.highway) else { continue }
-            if mode == .car, prefs.avoidHighways, ["motorway", "motorway_link", "trunk", "trunk_link"].contains(w.highway) { continue }
-            if mode != .foot, prefs.avoidUnpaved, w.unpaved ?? false { continue }
+            guard let speed = mode.speed(for: w) else { continue }
+            if mode.isMotor, prefs.avoidHighways, ["motorway", "motorway_link", "trunk", "trunk_link"].contains(w.highway) { continue }
+            if mode.canAvoidUnpaved, prefs.avoidUnpaved, w.unpaved ?? false { continue }
             for k in 1..<w.nodes.count {
                 let a = node(w.nodes[k - 1], w.lat[k - 1], w.lon[k - 1]), b = node(w.nodes[k], w.lat[k], w.lon[k])
                 let m = CoverageShare.distance(w.lat[k - 1], w.lon[k - 1], w.lat[k], w.lon[k])
-                adjacency[a].append(.init(to: b, meters: m, seconds: m / speed, way: wi))
-                // One-way streets bind cars and bikes; people on foot can go either way.
-                if !w.oneway || mode == .foot { adjacency[b].append(.init(to: a, meters: m, seconds: m / speed, way: wi)) }
+                var penalty = mode.extraCost(for: w, seconds: m / speed)
+                if prefs.avoidCameras, let cameras, !cameras.isEmpty {
+                    penalty += Double(cameras.near(.init(latitude: w.lat[k - 1], longitude: w.lon[k - 1]), .init(latitude: w.lat[k], longitude: w.lon[k])).count) * CameraIndex.penaltySeconds
+                }
+                adjacency[a].append(.init(to: b, meters: m, seconds: m / speed, way: wi, penalty: penalty))
+                // One-way streets bind vehicles; people on foot, trail or wheels can go either way.
+                if !w.oneway || mode.isOnFoot { adjacency[b].append(.init(to: a, meters: m, seconds: m / speed, way: wi, penalty: penalty)) }
             }
         }
     }
@@ -155,7 +251,7 @@ struct RoadGraph: Sendable {
     /// Fastest route (A*) between two positions, or nil if either is off the downloaded roads or they are not connected.
     func route(from a: MapShape.Coordinate, to b: MapShape.Coordinate) -> Route? {
         guard let s = nearest(latitude: a.latitude, longitude: a.longitude), let t = nearest(latitude: b.latitude, longitude: b.longitude) else { return nil }
-        let maxSpeed = mode == .car ? 29.0 : mode == .bike ? 4.5 : 1.34
+        let maxSpeed = mode.topSpeed
         func h(_ i: Int) -> Double { CoverageShare.distance(coords[i].latitude, coords[i].longitude, coords[t].latitude, coords[t].longitude) / maxSpeed }
         var g = [Int: Double](), prev = [Int: (node: Int, edge: Edge)](), done = Set<Int>()
         var open = MinHeap()
@@ -164,7 +260,7 @@ struct RoadGraph: Sendable {
             if u == t { break }
             if !done.insert(u).inserted { continue }
             for e in adjacency[u] where !done.contains(e.to) {
-                let cost = g[u]! + e.seconds
+                let cost = g[u]! + e.seconds + e.penalty
                 if cost < (g[e.to] ?? .infinity) { g[e.to] = cost; prev[e.to] = (u, e); open.push(cost + h(e.to), e.to) }
             }
         }
@@ -177,7 +273,8 @@ struct RoadGraph: Sendable {
         // Start and finish on the exact points you gave, not the nearest corner.
         if s != t { pts.insert(a, at: 0); pts.append(b) } else { pts = [a, b] }
         return Route(points: pts, meters: edges.reduce(0) { $0 + $1.edge.meters }, seconds: edges.reduce(0) { $0 + $1.edge.seconds },
-                     steps: Self.steps(edges: edges.map { ($0.from, $0.edge) }, graph: self))
+                     steps: Self.steps(edges: edges.map { ($0.from, $0.edge) }, graph: self),
+                     cameras: cameras.flatMap { $0.isEmpty ? nil : $0.passed(by: pts).count })
     }
 
     /// Turn-by-turn text: a step wherever the street name changes or the path bends sharply.
@@ -248,6 +345,7 @@ final class RoadStore {
     private(set) var message = ""
     private(set) var cellCount: Int
     private var graphs: [String: RoadGraph] = [:]
+    private var graphsCameraVersion = -1
 
     init(folder: URL = URL.applicationSupportDirectory.appending(path: "roads")) {
         self.folder = folder
@@ -291,6 +389,11 @@ final class RoadStore {
                 if !ok { failures += 1 }
                 try? await Task.sleep(for: .seconds(1)) // be gentle with a free public service
             }
+            // Mapped cameras for the same square (skipped when already saved).
+            if !FileManager.default.fileExists(atPath: CameraStore.shared.folder.appending(path: "\(c.lat)_\(c.lon).json").path) {
+                await CameraStore.shared.ensure(cell: c)
+                try? await Task.sleep(for: .seconds(1))
+            }
             progress = Double(i + 1) / Double(max(1, todo.count))
         }
         graphs = [:]
@@ -309,11 +412,13 @@ final class RoadStore {
 
     /// Plan a route off the main thread (the first call per mode builds the graph from the saved squares).
     func plan(mode: TravelMode, prefs: RoutePrefs = RoutePrefs(), from: MapShape.Coordinate, to: MapShape.Coordinate) async -> Route? {
-        let key = "\(mode.rawValue)|\(prefs.avoidHighways)|\(prefs.avoidUnpaved)"
+        let cams = await CameraStore.shared.index()
+        let key = "\(mode.rawValue)|\(prefs.avoidHighways)|\(prefs.avoidUnpaved)|\(prefs.avoidCameras)|\(CameraStore.shared.version)"
+        if CameraStore.shared.version != graphsCameraVersion { graphs = [:]; graphsCameraVersion = CameraStore.shared.version }
         let cached = graphs[key]
         let folder = self.folder
         let (route, built) = await Task.detached(priority: .userInitiated) { () -> (Route?, RoadGraph?) in
-            let g = cached ?? RoadGraph(ways: Self.loadWays(folder), mode: mode, prefs: prefs)
+            let g = cached ?? RoadGraph(ways: Self.loadWays(folder), mode: mode, prefs: prefs, cameras: cams)
             return (g.isEmpty ? nil : g.route(from: from, to: to), cached == nil ? g : nil)
         }.value
         if let built, !built.isEmpty { graphs[key] = built }

@@ -50,7 +50,7 @@ object GuideIndex {
             context.cacheDir.listFiles { f -> f.name.startsWith("guides-") && f.extension == "nomadidx" }?.forEach { it.delete() }
             val library = GuideLibrary.get(context)
             val docs = library.allGuides.asSequence().mapNotNull { guide ->
-                val html = runCatching { context.assets.open("${GuideLibrary.ROOT}/${guide.file}").use { it.readBytes() } }.getOrNull()
+                val html = runCatching { context.assets.open("${GuideLibrary.ROOT}/${guide.file}").use { org.nomadpocket.mesh.RadioNaming.scrub(it.readBytes().toString(Charsets.UTF_8)).toByteArray(Charsets.UTF_8) } }.getOrNull()
                     ?: return@mapNotNull null
                 IndexDocument(guide.file, (listOf(guide.title) + guide.keywords).joinToString(" · "), html)
             }

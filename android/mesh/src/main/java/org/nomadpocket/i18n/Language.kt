@@ -41,11 +41,11 @@ object Language {
     /** The language code in effect: the choice, or the phone's language when following the system. */
     fun effectiveCode(): String = current.code ?: java.util.Locale.getDefault().language
 
-    fun translate(text: String): String = when (effectiveCode()) {
+    fun translate(text: String): String = org.nomadpocket.mesh.RadioNaming.scrub(when (effectiveCode()) {
         "es" -> GeneratedTranslations.es[text]
         "fr" -> GeneratedTranslations.fr[text]
         else -> null
-    } ?: text
+    } ?: text)
 }
 
 /** Translates an English UI string. Reading it in a composable makes the screen follow the language choice. */

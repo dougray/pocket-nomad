@@ -149,6 +149,10 @@ final class MapController {
     var showBalloons = UserDefaults.standard.object(forKey: "map.showBalloons") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showBalloons, forKey: "map.showBalloons") }
     }
+    /// Surveillance cameras mapped in OpenStreetMap (saved with the roads). Off until asked for.
+    var showCameras = UserDefaults.standard.object(forKey: "map.showCameras") as? Bool ?? false {
+        didSet { UserDefaults.standard.set(showCameras, forKey: "map.showCameras") }
+    }
     /// APRS stations and objects heard by the Ham tab's TNC.
     var showAPRS = UserDefaults.standard.object(forKey: "map.showAPRS") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showAPRS, forKey: "map.showAPRS") }
@@ -201,6 +205,7 @@ struct OfflineMapView: View {
     @Environment(\.colorScheme) private var scheme
     @State private var controller = MapController()
     @State private var location = LocationService.shared
+    @State private var cameraStore = CameraStore.shared
     @State private var pendingPin: CLLocationCoordinate2D?
     @State private var pinName = ""
     @State private var pinKind: MapPin.Kind = .rally
@@ -294,6 +299,7 @@ struct OfflineMapView: View {
                          aprs: controller.showAPRS ? HamService.shared.stations.filter(\.hasPosition) : [],
                          quakes: controller.showQuakes ? ConditionsStore.shared.nearbyQuakes : [],
                          balloons: controller.showBalloons ? (ConditionsStore.shared.balloons?.value ?? []) : [],
+                         cameras: controller.showCameras ? cameraStore.all : [],
                          shapes: controller.showShapes ? shapes.shapes : [],
                          favorites: controller.showFavorites ? favorites.favorites : [],
                          aircraft: controller.showAircraft ? SdrState.shared.visibleAircraft(now: Date()) : [],
@@ -320,6 +326,7 @@ struct OfflineMapView: View {
                 pinName = ""
             }
             .ignoresSafeArea(edges: .top)
+            .task(id: "\(controller.showCameras)|\(cameraStore.version)") { if controller.showCameras { await cameraStore.refreshAll() } }
             .overlay(alignment: .topTrailing) {
                 VStack(spacing: 10) {
                     mapButton("magnifyingglass") { showSearch = true }
@@ -362,6 +369,7 @@ struct OfflineMapView: View {
                         || (controller.showMeshKnown && !meshKnownNodes.isEmpty)
                         || (controller.showKnown && !known.radios.isEmpty) { radioLegend }
                     if controller.showKnown && known.radios.isEmpty { knownPrompt }
+                    if controller.showCameras && !cameraStore.hasCameras { cameraPrompt }
                   }
                 }
                 .padding(.leading, 12)
@@ -478,6 +486,7 @@ struct OfflineMapView: View {
             Button { showShapesList = true } label: { Label("Drawings…", systemImage: "list.bullet.rectangle") }
             Toggle(isOn: $controller.showQuakes) { Label("Earthquakes (Conditions)", systemImage: "waveform.path.ecg") }
             Toggle(isOn: $controller.showBalloons) { Label("Weather balloons (Conditions)", systemImage: "balloon") }
+            Toggle(isOn: $controller.showCameras) { Label("Surveillance cameras (OpenStreetMap)", systemImage: "video.fill") }
             Button { showKnownSheet = true } label: { Label("Download known radios…", systemImage: "arrow.down.circle") }
             Picker(selection: $controller.look) {
                 ForEach(MapLook.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
@@ -544,6 +553,19 @@ struct OfflineMapView: View {
                 Text(coverageStore.recording ? "Nothing yet. Connect a radio and move around." : "Recording is off.")
                     .font(.caption2).foregroundStyle(.secondary)
             }
+        }
+        .padding(10)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    /// Shown while the camera layer is on but no cameras are saved.
+    private var cameraPrompt: some View {
+        Button {
+            guard let c = controller.mapView?.centerCoordinate else { return }
+            Task { await cameraStore.downloadAround(centre: c, radiusKm: 10) }
+        } label: {
+            Label(LocalizedUnits.text(cameraStore.downloading ? "Downloading mapped cameras…" : "Get mapped cameras near here"), systemImage: "arrow.down.circle")
+                .font(.caption.weight(.semibold))
         }
         .padding(10)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
@@ -751,6 +773,8 @@ struct MapLibreView: UIViewRepresentable {
     var quakes: [Quake] = []
     /// Weather balloons near the user (from Conditions), each with its predicted landing.
     var balloons: [Balloon] = []
+    /// Mapped surveillance cameras (from the saved OpenStreetMap squares).
+    var cameras: [MappedCamera] = []
     /// Saved drawings and the one being drawn.
     var shapes: [MapShape] = []
     var favorites: [Favorite] = []
@@ -812,6 +836,7 @@ struct MapLibreView: UIViewRepresentable {
         context.coordinator.syncAPRS(on: view)
         context.coordinator.syncQuakes(on: view)
         context.coordinator.syncBalloons(on: view)
+        context.coordinator.syncCameras(on: view)
         context.coordinator.syncShapes(on: view)
         context.coordinator.syncNavigation(on: view)
         context.coordinator.syncTerrain(on: view)
@@ -830,6 +855,7 @@ struct MapLibreView: UIViewRepresentable {
         private var aprsKey = ""
         private var quakesKey = ""
         private var balloonsKey = ""
+        private var camerasKey = ""
         private var shapesKey = ""
         private var navKey = ""
         private var terrainSynced = ""
@@ -1352,6 +1378,33 @@ struct MapLibreView: UIViewRepresentable {
             style.addLayer(labels)
         }
 
+        /// Mapped surveillance cameras: orange dots, with licence-plate readers in red. No labels (too many);
+        /// these are only what volunteers have put on OpenStreetMap, never a complete list.
+        func syncCameras(on view: MLNMapView) {
+            guard let style = view.style else { return }
+            let key = "\(parent.cameras.count)|\(parent.cameras.first?.id ?? 0)|\(parent.cameras.last?.id ?? 0)"
+            guard key != camerasKey else { return }
+            camerasKey = key
+            let features: [MLNPointFeature] = parent.cameras.map { c in
+                let f = MLNPointFeature()
+                f.coordinate = CLLocationCoordinate2D(latitude: c.lat, longitude: c.lon)
+                f.attributes = ["alpr": c.kind == .alpr ? 1 : 0]
+                return f
+            }
+            if let source = style.source(withIdentifier: "cameras") as? MLNShapeSource {
+                source.shape = MLNShapeCollectionFeature(shapes: features)
+                return
+            }
+            let source = MLNShapeSource(identifier: "cameras", features: features, options: nil)
+            style.addSource(source)
+            let dots = MLNCircleStyleLayer(identifier: "cameras", source: source)
+            dots.circleColor = NSExpression(format: "TERNARY(alpr == 1, %@, %@)", UIColor.systemRed, UIColor.systemOrange)
+            dots.circleRadius = NSExpression(format: "TERNARY(alpr == 1, 6, 5)")
+            dots.circleStrokeColor = NSExpression(forConstantValue: UIColor.white)
+            dots.circleStrokeWidth = NSExpression(forConstantValue: 1.5)
+            style.addLayer(dots)
+        }
+
         /// APRS stations as purple dots (teal for weather, red in an emergency) with their callsigns.
         func syncAPRS(on view: MLNMapView) {
             guard let style = view.style else { return }
@@ -1538,6 +1591,7 @@ struct MapLibreView: UIViewRepresentable {
                 aprsKey = ""
                 quakesKey = ""
                 balloonsKey = ""
+                camerasKey = ""
                 shapesKey = ""
                 navKey = ""
                 terrainSynced = ""
@@ -1552,6 +1606,7 @@ struct MapLibreView: UIViewRepresentable {
                 syncAPRS(on: mapView)
                 syncQuakes(on: mapView)
                 syncBalloons(on: mapView)
+                syncCameras(on: mapView)
                 syncShapes(on: mapView)
                 syncNavigation(on: mapView)
             }

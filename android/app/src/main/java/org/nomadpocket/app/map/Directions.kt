@@ -26,17 +26,36 @@ import kotlin.math.floor
 import kotlin.math.max
 
 enum class TravelMode(val label: String) {
-    FOOT("Walk"), BIKE("Bike"), CAR("Drive");
+    FOOT("Walk"), HIKE("Hike"), WHEELCHAIR("Wheelchair or stroller"), BIKE("Bike"), CAR("Drive"), MOTORCYCLE("Motorcycle");
 
-    /** Typical speed in m/s on a road of this class, or null if this mode cannot use it. */
+    /** Cars and motorcycles: motorways exist for them, one-way streets bind them, "avoid highways" applies. */
+    val isMotor get() = this == CAR || this == MOTORCYCLE
+    /** People on foot, trail or wheels ignore one-way signs (they are for vehicles). */
+    val isOnFoot get() = this == FOOT || this == HIKE || this == WHEELCHAIR
+    /** "Avoid dirt and gravel" makes sense for the vehicles that can leave the pavement. */
+    val canAvoidUnpaved get() = this == BIKE || isMotor
+    /** The fastest this mode ever goes, for the A* heuristic. */
+    val topSpeed get() = if (isMotor) 29.0 else if (this == BIKE) 4.5 else 1.34
+
+    /** Typical speed in m/s on a road of this class, ignoring tags (null = not allowed). */
     fun speed(highway: String): Double? = when (this) {
         FOOT -> when (highway) { "motorway", "motorway_link", "trunk", "trunk_link" -> null; else -> 1.34 }
+        HIKE -> when (highway) {
+            "motorway", "motorway_link", "trunk", "trunk_link" -> null
+            "steps" -> 0.7
+            "path", "track", "bridleway", "footway" -> 1.25
+            else -> 1.34
+        }
+        WHEELCHAIR -> when (highway) {
+            "motorway", "motorway_link", "trunk", "trunk_link", "steps", "track", "path", "bridleway" -> null
+            else -> 1.0
+        }
         BIKE -> when (highway) {
             "motorway", "motorway_link", "trunk", "trunk_link", "steps" -> null
             "path", "track", "footway", "pedestrian" -> 3.0
             else -> 4.5
         }
-        CAR -> when (highway) {
+        CAR, MOTORCYCLE -> when (highway) {
             "motorway" -> 29.0
             "motorway_link", "trunk" -> 22.0
             "trunk_link", "primary" -> 17.0
@@ -44,31 +63,68 @@ enum class TravelMode(val label: String) {
             "tertiary", "tertiary_link" -> 12.0
             "residential", "unclassified", "living_street" -> 9.0
             "service" -> 5.0
-            "track" -> 4.0
-            else -> null
+            "track" -> if (this == MOTORCYCLE) 5.0 else 4.0
+            else -> null // footways, paths, steps, cycleways, pedestrian
         }
+    }
+
+    /** Speed on one mapped way, applying its tags (null = this mode may not use it). */
+    fun speed(w: RoadWay): Double? = when (this) {
+        WHEELCHAIR -> when {
+            w.wheelchair == "no" -> null
+            w.incline != null && w.incline > RoadWay.WHEELCHAIR_MAX_INCLINE -> null
+            w.smoothness != null && w.smoothness in RoadWay.ROUGH_SMOOTHNESS -> null
+            w.unpaved -> null
+            else -> speed(w.highway) ?: if (w.wheelchair == "yes") 1.0 else null // a path is only a way for wheels when someone mapped it as one
+        }
+        MOTORCYCLE -> if (w.motorcycle == "no") null else speed(w.highway) ?: if (w.motorcycle == "yes" && w.highway == "path") 3.0 else null
+        else -> speed(w.highway)
+    }
+
+    /** Cost added on top of travel time to steer the route (never counted as trip time). */
+    fun extraCost(w: RoadWay, seconds: Double): Double = when (this) {
+        // Prefer trails and paths: roads cost half as much again.
+        HIKE -> if (w.highway in listOf("path", "track", "bridleway", "footway", "steps", "pedestrian", "cycleway")) 0.0 else seconds * 0.5
+        WHEELCHAIR -> (if (w.wheelchair == "limited") seconds else 0.0) + (if (w.smoothness == "intermediate") seconds * 0.5 else 0.0)
+        else -> 0.0
     }
 }
 
 /** What a route should steer clear of. */
-data class RoutePrefs(val avoidHighways: Boolean = false, val avoidUnpaved: Boolean = false)
+data class RoutePrefs(val avoidHighways: Boolean = false, val avoidUnpaved: Boolean = false,
+                      /** Steer around mapped surveillance cameras (a soft preference, not a ban). */
+                      val avoidCameras: Boolean = false)
 
 data class RoadWay(val id: Long, val highway: String, val name: String, val oneway: Boolean,
-                   val nodes: LongArray, val lat: DoubleArray, val lon: DoubleArray, val unpaved: Boolean = false) {
+                   val nodes: LongArray, val lat: DoubleArray, val lon: DoubleArray, val unpaved: Boolean = false,
+                   /** Accessibility and vehicle tags (null in squares saved before 0.9.13, or when OSM has nothing). */
+                   val wheelchair: String? = null, val incline: Double? = null, val smoothness: String? = null, val motorcycle: String? = null) {
     fun toJson(): JSONObject = JSONObject().put("id", id).put("hw", highway).put("name", name).put("oneway", oneway)
-        .put("unpaved", unpaved).put("nodes", JSONArray(nodes.toList())).put("lat", JSONArray(lat.toList())).put("lon", JSONArray(lon.toList()))
+        .put("unpaved", unpaved).put("nodes", JSONArray(nodes.toList())).put("lat", JSONArray(lat.toList())).put("lon", JSONArray(lon.toList())).apply {
+            wheelchair?.let { put("wc", it) }; incline?.let { put("inc", it) }; smoothness?.let { put("sm", it) }; motorcycle?.let { put("mc", it) }
+        }
 
     companion object {
+        const val WHEELCHAIR_MAX_INCLINE = 8.0
+        val ROUGH_SMOOTHNESS = setOf("bad", "very_bad", "horrible", "very_horrible", "impassable")
+
+        /** "10%", "-6", "4 %" to 10, 6, 4. Words ("up", "down") and anything else give null. */
+        fun parseIncline(text: String?): Double? = text?.replace("%", "")?.trim()?.toDoubleOrNull()?.let { abs(it) }
+
         fun fromJson(o: JSONObject): RoadWay {
             val n = o.getJSONArray("nodes"); val la = o.getJSONArray("lat"); val lo = o.getJSONArray("lon")
             return RoadWay(o.getLong("id"), o.getString("hw"), o.optString("name"), o.optBoolean("oneway"),
-                LongArray(n.length()) { n.getLong(it) }, DoubleArray(la.length()) { la.getDouble(it) }, DoubleArray(lo.length()) { lo.getDouble(it) }, o.optBoolean("unpaved"))
+                LongArray(n.length()) { n.getLong(it) }, DoubleArray(la.length()) { la.getDouble(it) }, DoubleArray(lo.length()) { lo.getDouble(it) }, o.optBoolean("unpaved"),
+                if (o.has("wc")) o.getString("wc") else null, if (o.has("inc")) o.getDouble("inc") else null,
+                if (o.has("sm")) o.getString("sm") else null, if (o.has("mc")) o.getString("mc") else null)
         }
     }
 }
 
 data class RouteStep(val text: String, val meters: Double, val latitude: Double, val longitude: Double)
-data class Route(val points: List<ShapePoint>, val meters: Double, val seconds: Double, val steps: List<RouteStep>)
+data class Route(val points: List<ShapePoint>, val meters: Double, val seconds: Double, val steps: List<RouteStep>,
+                 /** Mapped cameras within reach of the route, or null when no camera data is saved. */
+                 val cameras: Int? = null)
 
 object Overpass {
     const val ENDPOINT = "https://overpass-api.de/api/interpreter"
@@ -93,15 +149,18 @@ object Overpass {
             val oneway = if (tags.has("oneway")) tags.optString("oneway") in listOf("yes", "true", "1") else (hw == "motorway" || tags.optString("junction") == "roundabout")
             out += RoadWay(e.getLong("id"), hw, tags.optString("name").ifEmpty { tags.optString("ref") }, oneway,
                 LongArray(nodes.length()) { nodes.getLong(it) }, DoubleArray(geom.length()) { Math.round(geom.getJSONObject(it).getDouble("lat") * 1e6) / 1e6 },
-                DoubleArray(geom.length()) { Math.round(geom.getJSONObject(it).getDouble("lon") * 1e6) / 1e6 }, unpaved)
+                DoubleArray(geom.length()) { Math.round(geom.getJSONObject(it).getDouble("lon") * 1e6) / 1e6 }, unpaved,
+                tags.optString("wheelchair").ifEmpty { null }, RoadWay.parseIncline(tags.optString("incline").ifEmpty { null }),
+                tags.optString("smoothness").ifEmpty { null }, tags.optString("motorcycle").ifEmpty { null })
         }
         return out
     }
 }
 
 /** A road graph for one travel mode. */
-class RoadGraph(private val ways: List<RoadWay>, val mode: TravelMode, val prefs: RoutePrefs = RoutePrefs()) {
-    private class Edge(val to: Int, val meters: Double, val seconds: Double, val way: Int)
+class RoadGraph(private val ways: List<RoadWay>, val mode: TravelMode, val prefs: RoutePrefs = RoutePrefs(), val cameras: CameraIndex? = null) {
+    /** [seconds] is real travel time. [penalty] is extra routing cost only (trails preferred, cameras avoided). */
+    private class Edge(val to: Int, val meters: Double, val seconds: Double, val way: Int, val penalty: Double = 0.0)
     private val coords = ArrayList<ShapePoint>()
     private val adjacency = ArrayList<ArrayList<Edge>>()
 
@@ -109,15 +168,19 @@ class RoadGraph(private val ways: List<RoadWay>, val mode: TravelMode, val prefs
         val index = HashMap<Long, Int>()
         fun node(id: Long, lat: Double, lon: Double): Int = index.getOrPut(id) { coords.add(ShapePoint(lat, lon)); adjacency.add(ArrayList()); coords.size - 1 }
         ways.forEachIndexed { wi, w ->
-            val speed = mode.speed(w.highway) ?: return@forEachIndexed
-            if (mode == TravelMode.CAR && prefs.avoidHighways && w.highway in listOf("motorway", "motorway_link", "trunk", "trunk_link")) return@forEachIndexed
-            if (mode != TravelMode.FOOT && prefs.avoidUnpaved && w.unpaved) return@forEachIndexed
+            val speed = mode.speed(w) ?: return@forEachIndexed
+            if (mode.isMotor && prefs.avoidHighways && w.highway in listOf("motorway", "motorway_link", "trunk", "trunk_link")) return@forEachIndexed
+            if (mode.canAvoidUnpaved && prefs.avoidUnpaved && w.unpaved) return@forEachIndexed
             for (k in 1 until w.nodes.size) {
                 val a = node(w.nodes[k - 1], w.lat[k - 1], w.lon[k - 1]); val b = node(w.nodes[k], w.lat[k], w.lon[k])
                 val m = KnownRadioParser.distance(w.lat[k - 1], w.lon[k - 1], w.lat[k], w.lon[k])
-                adjacency[a].add(Edge(b, m, m / speed, wi))
-                // One-way streets bind cars and bikes; people on foot can go either way.
-                if (!w.oneway || mode == TravelMode.FOOT) adjacency[b].add(Edge(a, m, m / speed, wi))
+                var penalty = mode.extraCost(w, m / speed)
+                if (prefs.avoidCameras && cameras != null && !cameras.isEmpty) {
+                    penalty += cameras.near(ShapePoint(w.lat[k - 1], w.lon[k - 1]), ShapePoint(w.lat[k], w.lon[k])).size * CameraIndex.PENALTY_SECONDS
+                }
+                adjacency[a].add(Edge(b, m, m / speed, wi, penalty))
+                // One-way streets bind vehicles; people on foot, trail or wheels can go either way.
+                if (!w.oneway || mode.isOnFoot) adjacency[b].add(Edge(a, m, m / speed, wi, penalty))
             }
         }
     }
@@ -137,7 +200,7 @@ class RoadGraph(private val ways: List<RoadWay>, val mode: TravelMode, val prefs
     fun route(a: ShapePoint, b: ShapePoint): Route? {
         val s = nearest(a.latitude, a.longitude) ?: return null
         val t = nearest(b.latitude, b.longitude) ?: return null
-        val maxSpeed = when (mode) { TravelMode.CAR -> 29.0; TravelMode.BIKE -> 4.5; TravelMode.FOOT -> 1.34 }
+        val maxSpeed = mode.topSpeed
         fun h(i: Int) = KnownRadioParser.distance(coords[i].latitude, coords[i].longitude, coords[t].latitude, coords[t].longitude) / maxSpeed
         val g = HashMap<Int, Double>(); val prev = HashMap<Int, Pair<Int, Edge>>(); val done = HashSet<Int>()
         val open = PriorityQueue<Pair<Double, Int>>(compareBy { it.first })
@@ -148,7 +211,7 @@ class RoadGraph(private val ways: List<RoadWay>, val mode: TravelMode, val prefs
             if (!done.add(u)) continue
             for (e in adjacency[u]) {
                 if (e.to in done) continue
-                val cost = g[u]!! + e.seconds
+                val cost = g[u]!! + e.seconds + e.penalty
                 if (cost < (g[e.to] ?: Double.POSITIVE_INFINITY)) { g[e.to] = cost; prev[e.to] = u to e; open.add(cost + h(e.to) to e.to) }
             }
         }
@@ -158,7 +221,8 @@ class RoadGraph(private val ways: List<RoadWay>, val mode: TravelMode, val prefs
         while (cur != s) { val p = prev[cur] ?: break; edges.add(p.first to p.second); cur = p.first }
         edges.reverse()
         val pts = if (s != t) listOf(a, coords[s]) + edges.map { coords[it.second.to] } + b else listOf(a, b)
-        return Route(pts, edges.sumOf { it.second.meters }, edges.sumOf { it.second.seconds }, steps(edges))
+        return Route(pts, edges.sumOf { it.second.meters }, edges.sumOf { it.second.seconds }, steps(edges),
+            cameras?.takeIf { !it.isEmpty }?.passed(pts)?.size)
     }
 
     private fun steps(edges: List<Pair<Int, Edge>>): List<RouteStep> {
@@ -202,10 +266,17 @@ class RoadStore(context: Context) {
     val state: StateFlow<State> = _state
     private var loaded: List<RoadWay>? = null
     private val graphs = HashMap<String, RoadGraph>()
+    private val cameraStore = CameraStore.get(context)
+    private var graphsCameraVersion = -1
 
     private fun count() = folder.listFiles { f -> f.extension == "json" }?.size ?: 0
     val hasRoads get() = _state.value.cellCount > 0
     private fun file(la: Int, lo: Int) = File(folder, "${la}_$lo.json")
+    /** The squares that have saved roads. */
+    fun savedCells(): List<Pair<Int, Int>> = (folder.listFiles { f -> f.extension == "json" } ?: emptyArray()).mapNotNull { f ->
+        val p = f.nameWithoutExtension.split("_")
+        if (p.size == 2) (p[0].toIntOrNull() ?: return@mapNotNull null) to (p[1].toIntOrNull() ?: return@mapNotNull null) else null
+    }
     fun estimateMB(lat: Double, lon: Double, radiusKm: Double) = cells(lat, lon, radiusKm).size * 2.5
 
     suspend fun download(lat: Double, lon: Double, radiusKm: Double) = withContext(Dispatchers.IO) {
@@ -237,6 +308,8 @@ class RoadStore(context: Context) {
                 if (!ok) failures++
                 delay(1000) // be gentle with a free public service
             }
+            // Mapped cameras for the same square (skipped when already saved).
+            if (!cameraStore.has(la, lo)) { cameraStore.ensure(la, lo); delay(1000) }
             _state.value = _state.value.copy(progress = (i + 1f) / max(1, todo.size))
         }
         loaded = null; graphs.clear()
@@ -252,7 +325,10 @@ class RoadStore(context: Context) {
 
     @Synchronized
     fun graph(mode: TravelMode, prefs: RoutePrefs = RoutePrefs()): RoadGraph? {
-        val key = "${mode.name}|${prefs.avoidHighways}|${prefs.avoidUnpaved}"
+        val cams = cameraStore.index()
+        val version = cameraStore.state.value.version
+        if (version != graphsCameraVersion) { graphs.clear(); graphsCameraVersion = version }
+        val key = "${mode.name}|${prefs.avoidHighways}|${prefs.avoidUnpaved}|${prefs.avoidCameras}"
         graphs[key]?.let { return it }
         if (loaded == null) {
             val seen = HashSet<Long>()
@@ -262,7 +338,7 @@ class RoadStore(context: Context) {
         }
         val w = loaded ?: return null
         if (w.isEmpty()) return null
-        return RoadGraph(w, mode, prefs).also { graphs[key] = it }
+        return RoadGraph(w, mode, prefs, cams).also { graphs[key] = it }
     }
 
     companion object {

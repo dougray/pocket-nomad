@@ -15,6 +15,8 @@ struct DirectionsSheet: View {
     @AppStorage("map.travelMode") private var modeRaw = TravelMode.foot.rawValue
     @AppStorage("map.avoidHighways") private var avoidHighways = false
     @AppStorage("map.avoidUnpaved") private var avoidUnpaved = false
+    @AppStorage("map.avoidCameras") private var avoidCameras = false
+    @State private var cameras = CameraStore.shared
     @State private var route: Route?
     @State private var note = ""
     @State private var planning = false
@@ -22,6 +24,18 @@ struct DirectionsSheet: View {
     @Environment(\.dismiss) private var dismiss
     private let metric = ConditionsFormat.current.metric
     private var mode: TravelMode { TravelMode(rawValue: modeRaw) ?? .foot }
+    private var prefs: RoutePrefs {
+        RoutePrefs(avoidHighways: avoidHighways && mode.isMotor, avoidUnpaved: avoidUnpaved && mode.canAvoidUnpaved, avoidCameras: avoidCameras)
+    }
+    /// A line under the travel picker for the modes that rely on sparse OpenStreetMap tags.
+    private var modeHint: LocalizedStringKey? {
+        switch mode {
+        case .wheelchair: "Avoids steps, steep slopes and rough ground where OpenStreetMap says so. Accessibility is thinly mapped, so check the route yourself. Roads saved before this version lack the details: delete and download them again for the best result."
+        case .hike: "Prefers trails and paths, and uses roads only when it has to."
+        case .motorcycle: "Drive roads, plus tracks. Respects \"no motorcycles\" where it is mapped."
+        default: nil
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -29,18 +43,22 @@ struct DirectionsSheet: View {
                 Section("To") { Label(name, systemImage: "mappin.circle.fill") }
                 Section {
                     Picker("Travel", selection: $modeRaw) {
-                        ForEach(TravelMode.allCases) { Label($0.label, systemImage: $0.symbol).tag($0.rawValue) }
-                    }.pickerStyle(.segmented)
+                        ForEach(TravelMode.allCases) { Label(LocalizedStringKey($0.label), systemImage: $0.symbol).tag($0.rawValue) }
+                    }.pickerStyle(.menu)
                     .onChange(of: modeRaw) { _, _ in route = nil; note = "" }
+                } footer: {
+                    if let hint = modeHint { Text(hint) }
                 }
-                if mode != .foot {
-                    Section {
-                        if mode == .car { Toggle("Avoid highways", isOn: $avoidHighways) }
-                        Toggle("Avoid dirt and gravel", isOn: $avoidUnpaved)
-                    }
-                    .onChange(of: avoidHighways) { _, _ in route = nil }
-                    .onChange(of: avoidUnpaved) { _, _ in route = nil }
+                Section {
+                    if mode.isMotor { Toggle("Avoid highways", isOn: $avoidHighways) }
+                    if mode.canAvoidUnpaved { Toggle("Avoid dirt and gravel", isOn: $avoidUnpaved) }
+                    Toggle("Avoid mapped cameras", isOn: $avoidCameras)
+                } footer: {
+                    Text(LocalizedUnits.text(cameras.hasCameras ? "Steers around surveillance cameras that volunteers have mapped in OpenStreetMap. Many cameras are not mapped, so this lowers the number you pass; it cannot promise none." : "Needs camera data: download it below. Only cameras mapped in OpenStreetMap are known, and many are not."))
                 }
+                .onChange(of: avoidHighways) { _, _ in route = nil }
+                .onChange(of: avoidUnpaved) { _, _ in route = nil }
+                .onChange(of: avoidCameras) { _, _ in route = nil }
                 if !roads.hasRoads { downloadSection }
                 else {
                     Section {
@@ -57,7 +75,11 @@ struct DirectionsSheet: View {
                             Spacer()
                             Text(duration(r.seconds)).foregroundStyle(.secondary)
                         }
-                        Button { NavigationState.shared.start(name: name, route: r, destination: (latitude, longitude), mode: mode, prefs: RoutePrefs(avoidHighways: avoidHighways && mode == .car, avoidUnpaved: avoidUnpaved)); dismiss() } label: { Label("Start", systemImage: "location.north.line.fill") }
+                        if let n = r.cameras {
+                            Label(cameraCountText(n), systemImage: n == 0 ? "checkmark.shield" : "video.fill")
+                                .foregroundStyle(n == 0 ? Color.green : Color.orange)
+                        }
+                        Button { NavigationState.shared.start(name: name, route: r, destination: (latitude, longitude), mode: mode, prefs: prefs); dismiss() } label: { Label("Start", systemImage: "location.north.line.fill") }
                     }
                     Section("Steps") {
                         ForEach(Array(r.steps.enumerated()), id: \.offset) { _, s in
@@ -69,6 +91,14 @@ struct DirectionsSheet: View {
                     Section("Saved roads") {
                         Text("\(roads.cellCount) squares (each about 5 km) on this phone.").font(.footnote)
                         Button("Delete saved roads", role: .destructive) { roads.deleteAll(); route = nil }
+                    }
+                    Section("Mapped cameras") {
+                        Text(cameras.hasCameras ? String(format: LocalizedUnits.text("Saved for %@ squares."), "\(cameras.cellCount)") : LocalizedUnits.text("Not saved yet.")).font(.footnote)
+                        Button { Task { await cameras.downloadForSavedRoads(roadsFolder: roads.folder) } } label: { Label(LocalizedUnits.text(cameras.downloading ? "Downloading…" : (cameras.hasCameras ? "Update cameras for saved roads" : "Download cameras for saved roads")), systemImage: "video.badge.ellipsis") }
+                            .disabled(cameras.downloading)
+                        if cameras.downloading { ProgressView(value: cameras.progress) }
+                        if !cameras.message.isEmpty { Text(cameras.message).font(.footnote).foregroundStyle(.secondary) }
+                        if cameras.hasCameras { Button("Delete saved cameras", role: .destructive) { cameras.deleteAll(); route = nil } }
                     }
                 }
                 Section { Text("Roads and paths: OpenStreetMap contributors (ODbL), downloaded through the Overpass service. Routes are estimates: check conditions, closures and private land yourself.").font(.caption).foregroundStyle(.secondary) }
@@ -97,9 +127,13 @@ struct DirectionsSheet: View {
     private func plan() async {
         guard let here = compass.location?.coordinate else { return }
         planning = true; note = ""
-        route = await roads.plan(mode: mode, prefs: RoutePrefs(avoidHighways: avoidHighways && mode == .car, avoidUnpaved: avoidUnpaved), from: .init(latitude: here.latitude, longitude: here.longitude), to: .init(latitude: latitude, longitude: longitude))
-        if route == nil { note = "No route found. Either you or the place is outside the saved roads, or they aren't connected for \(mode.label.lowercased())ing." }
+        route = await roads.plan(mode: mode, prefs: prefs, from: .init(latitude: here.latitude, longitude: here.longitude), to: .init(latitude: latitude, longitude: longitude))
+        if route == nil { note = LocalizedUnits.text("No route found. Either you or the place is outside the saved roads, or they aren't connected for this way of travelling.") }
         planning = false
+    }
+
+    private func cameraCountText(_ n: Int) -> String {
+        n == 0 ? LocalizedUnits.text("Passes no mapped cameras") : n == 1 ? LocalizedUnits.text("Passes 1 mapped camera") : String(format: LocalizedUnits.text("Passes %@ mapped cameras"), "\(n)")
     }
 
     private func duration(_ s: Double) -> String {

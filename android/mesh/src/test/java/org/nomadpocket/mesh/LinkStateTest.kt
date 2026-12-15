@@ -168,25 +168,25 @@ class LinkStateTest {
         d.tick() // the drive loop re-checks the link timers itself
         assertEquals(MeshConnectionState.Reconnecting("Test Radio"), svc.displayConnection)
         assertEquals("Waiting for the radio", d.state.pingNote)
-        assertTrue(log.toString(), log.any { it == "Meshtastic radio not connected (reconnecting): Link lost: out of range (Bluetooth status 8, link timed out)." })
+        assertTrue(log.toString(), log.any { it == "LoRa mesh radio not connected (reconnecting): Link lost: out of range (Bluetooth status 8, link timed out)." })
         assertEquals(0, svc.briefDrops)
 
         clock += MeshService.NOT_NEARBY_MILLIS
         d.tick()
-        assertTrue(log.toString(), log.any { it == "Meshtastic radio not nearby · reconnects when it's back" })
+        assertTrue(log.toString(), log.any { it == "LoRa mesh radio not nearby · reconnects when it's back" })
         fake.handshake()
         d.tick()
-        assertTrue(log.toString(), log.any { it == "Meshtastic radio connected (was not nearby)" })
+        assertTrue(log.toString(), log.any { it == "LoRa mesh radio connected (was not nearby)" })
 
         svc.notWithMeToday()
         d.tick()
-        assertTrue(log.toString(), log.last() == "Meshtastic radio not with me today · no reconnecting until Connect")
+        assertTrue(log.toString(), log.last() == "LoRa mesh radio not with me today · no reconnecting until Connect")
         svc.reconnectLast(); fake.handshake()
         d.tick()
-        assertEquals("Meshtastic radio connected (was not with me today)", log.last { it.contains("radio") })
+        assertEquals("LoRa mesh radio connected (was not with me today)", log.last { it.contains("radio") })
         svc.disconnect()
         d.tick()
-        assertTrue(log.toString(), log.any { it == "Meshtastic radio not connected (idle): user disconnect" })
+        assertTrue(log.toString(), log.any { it == "LoRa mesh radio not connected (idle): user disconnect" })
     }
 
     @Test fun driveModeIgnoresARadioThatIsNotNearby() {

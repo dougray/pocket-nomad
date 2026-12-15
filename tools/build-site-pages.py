@@ -31,8 +31,8 @@ FEATURES = [
     ("Water purifier, Medical ID, daylight times", {"ios": (Y, ""), "android": (Y, ""), "pwa": (Y, "")}),
     ("Offline street maps", {"ios": (Y, "Download whole regions"), "android": (Y, "Download the area on screen"), "pwa": (P, "Areas you've viewed are kept")}),
     ("Saved places (water, shelter, rally points)", {"ios": (Y, ""), "android": (Y, ""), "pwa": (Y, "")}),
-    ("Mesh texting (Meshtastic and MeshCore)", {"ios": (Y, ""), "android": (Y, ""), "pwa": (P, "Chrome or Edge on Android and computers; not on iPhone")}),
-    ("Two radios at once (one Meshtastic + one MeshCore), both mapping coverage", {"ios": (Y, ""), "android": (Y, ""), "pwa": (N, "One radio at a time")}),
+    ("Mesh texting (LoRa mesh and MeshCore)", {"ios": (Y, ""), "android": (Y, ""), "pwa": (P, "Chrome or Edge on Android and computers; not on iPhone")}),
+    ("Two radios at once (one LoRa mesh + one MeshCore), both mapping coverage", {"ios": (Y, ""), "android": (Y, ""), "pwa": (N, "One radio at a time")}),
     ("Radio settings: frequency, preset and power, with \"match radios near you\"", {"ios": (Y, ""), "android": (Y, ""), "pwa": (N, "Set it in the radio's own app")}),
     ("Coverage scanner", {"ios": (Y, ""), "android": (Y, ""), "pwa": (N, "Browsers pause in the background")}),
     ("Drive mode and ping test", {"ios": (Y, ""), "android": (Y, ""), "pwa": (N, "Needs the screen off and GPS in the background")}),
@@ -149,14 +149,14 @@ IOS = page("ios", "Pocket Nomad for iPhone, iPad and Apple Watch",
         "<b>Maps:</b> Library › Get Content › Maps. Download your city, region or state.",
         "<b>Books:</b> Library › Get Content. Start with WikiMed and the field medicine manuals.",
         "<b>AI:</b> on iPhone 15 Pro and newer, Apple's on-device model works with no download. Other iPhones: Library › Get Content › Qwen3 1.7B (or the 4B on an iPhone 15 or newer).",
-        "<b>Radio (optional):</b> pair a Meshtastic or MeshCore radio under Mesh, then try Map › Layers › Download known radios.",
+        "<b>Radio (optional):</b> pair a LoRa mesh or MeshCore radio under Mesh, then try Map › Layers › Download known radios.",
     ]))
     + section("What's in it", "", """<ul class="check">
       <li><b>Survive:</b> 69 guides checked against current first-aid guidance, 8 checklists, compass and MGRS, SOS and Morse light, water purifier, Medical ID, daylight.</li>
       <li><b>Ask:</b> plain-language questions answered only from your guides and books, with the source quoted.</li>
       <li><b>Library:</b> whole reference books offline with full-text search.</li>
       <li><b>Map:</b> OpenStreetMap offline, saved places, live mesh radios, known radios, coverage layer.</li>
-      <li><b>Mesh:</b> Meshtastic and MeshCore texting, SOS with position, coverage scanner, drive mode with the ping test.</li>
+      <li><b>Mesh:</b> LoRa mesh and MeshCore texting, SOS with position, coverage scanner, drive mode with the ping test.</li>
       <li><b>Apple Watch:</b> SOS light, compass and position, urgent first-aid steps, quick mesh replies.</li>
     </ul>"""))
 
@@ -193,8 +193,8 @@ ANDROID = page("android", "Pocket Nomad for Android",
     + section("What's in it", "", """<ul class="check">
       <li><b>Survive:</b> the same 69 guides and 8 checklists as the iPhone app, compass with MGRS, SOS and Morse light with the flashlight, water purifier, Medical ID, daylight.</li>
       <li><b>Map:</b> OpenStreetMap, download the area on screen for offline use, saved places, live mesh radios, known radios from meshmap.net and map.meshcore.io, coverage layer.</li>
-      <li><b>Mesh:</b> Meshtastic and MeshCore over Bluetooth, channel chat, direct messages with delivery receipts, SOS, blocking.</li>
-      <li><b>Two radios:</b> connect a Meshtastic and a MeshCore radio together; both map coverage and drive-mode pings at once, shown in their own colours.</li>
+      <li><b>Mesh:</b> LoRa mesh and MeshCore over Bluetooth, channel chat, direct messages with delivery receipts, SOS, blocking.</li>
+      <li><b>Two radios:</b> connect a LoRa mesh and a MeshCore radio together; both map coverage and drive-mode pings at once, shown in their own colours.</li>
       <li><b>Radio settings:</b> change a radio's frequency, preset and transmit power from the app; "Match radios near you" picks the settings most radios around you use.</li>
       <li><b>Drive mode:</b> keeps mapping coverage with the screen off, with the ping test; every MeshCore packet heard becomes a map point, and MeshCore pings trace the nearest repeater. Shows a notification while it runs, picks up again if the app is closed, and runs until you turn it off.</li>
       <li><b>Library:</b> download Kiwix books (WikiMed, field medicine manuals, water treatment and more) and search all of them offline, or open a <code>.zim</code> file you already have.</li>

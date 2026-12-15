@@ -17,6 +17,8 @@ data class AskPassage(
     val body: String,
     /** Higher is better. Comparable across sources only after [AskSearch.normalized]. */
     val score: Double,
+    /** Words the passage should be judged on besides [title] and [body]: a guide's keywords, as on iOS. */
+    val keywords: String = "",
 ) {
     companion object {
         /** A passage from a book, with the fields of the Library module's BookPassage. */

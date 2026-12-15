@@ -33,8 +33,11 @@ ol, ul { padding-left: 1.4em; } li { margin: 6px 0; }
 ol > li::marker { font-weight: 700; color: var(--accent); }
 strong { font-weight: 700; }
 table { border-collapse: collapse; width: 100%; font-size: 16px; margin: 12px 0; display: block; overflow-x: auto; }
-th, td { border: 1px solid color-mix(in srgb, var(--muted) 40%, transparent); padding: 6px 8px; text-align: left; vertical-align: top; }
+th, td { border: 1px solid color-mix(in srgb, var(--muted) 40%, transparent); padding: 6px 6px; text-align: left; vertical-align: top; }
 th { background: var(--card); }
+th:first-child, td:first-child { position: sticky; left: 0; background: var(--bg); box-shadow: inset -1px 0 0 color-mix(in srgb, var(--muted) 40%, transparent); }
+th:first-child { background: var(--card); }
+.sizes td:first-child { white-space: nowrap; }
 .callout { background: var(--card); border-left: 5px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin: 14px 0; }
 .callout.danger { border-color: var(--danger); } .callout.warn { border-color: var(--warn); } .callout.tip { border-color: var(--tip); }
 .callout > :first-child { margin-top: 0; } .callout > :last-child { margin-bottom: 0; }

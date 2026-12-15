@@ -116,7 +116,7 @@ function bigButton(label, onclick, { ic, tone = "accent", filled = true, disable
 function statusParts(conn, radio) {
   const name = conn.name;
   switch (conn.state) {
-    case "idle": return { ic: "antennaOff", tone: "muted", title: "No radio connected", subtitle: "Tap to find your Meshtastic or MeshCore radio.", busy: false };
+    case "idle": return { ic: "antennaOff", tone: "muted", title: "No radio connected", subtitle: "Tap to find your LoRa mesh or MeshCore radio.", busy: false };
     case "connecting": return { ic: "waves", tone: "warn", title: `Connecting to ${name}`, subtitle: "If you're asked for a PIN, read it off the radio's screen.", busy: true };
     case "syncing": return { ic: "waves", tone: "warn", title: `Syncing with ${name}`, subtitle: "Downloading the node list and settings.", busy: true };
     case "connected": {
@@ -134,11 +134,11 @@ function statusParts(conn, radio) {
 
 const INFO_SECTIONS = [
   ["What is it?", "antenna",
-    "A mesh radio is a small, cheap LoRa radio that runs free mesh firmware: Meshtastic or MeshCore. Your phone or computer talks to it over Bluetooth, and it sends your text over the air to other radios. Radios pass messages along, so texts can hop across several radios to reach people far away. No cell towers, Wi-Fi or internet are involved, and messages are encrypted. Pocket Nomad works with both kinds, but a Meshtastic radio only talks to other Meshtastic radios and a MeshCore radio only to MeshCore ones, so use the same kind as the people you want to reach."],
+    "A mesh radio is a small, cheap LoRa radio that runs free mesh firmware: LoRa mesh or MeshCore. Your phone or computer talks to it over Bluetooth, and it sends your text over the air to other radios. Radios pass messages along, so texts can hop across several radios to reach people far away. No cell towers, Wi-Fi or internet are involved, and messages are encrypted. Pocket Nomad works with both kinds, but a LoRa mesh radio only talks to other LoRa mesh radios and a MeshCore radio only to MeshCore ones, so use the same kind as the people you want to reach."],
   ["Getting a radio", "search",
     "Look for a LoRa board for the 915 MHz band if you are in the US. Common ones are made by Heltec, RAK Wireless (WisBlock), LilyGO (T-Beam, T-Echo) and Seeed (SenseCAP T1000-E). Most cost about $20 to $80. Get one with a battery or battery holder, and an antenna that is always attached. Never power a radio on without its antenna, which can damage it. Everyone you want to reach needs a radio too."],
   ["Set it up first", "lock",
-    "Before using it here, set the radio up once. Meshtastic: install the official Meshtastic app, connect, and set the LoRa region to US (915 MHz); a radio with no region will not transmit. MeshCore: flash the Companion (Bluetooth) firmware with the MeshCore web flasher and pick your area's radio settings in the MeshCore app. Keep the default public channel to reach people nearby, or make a private one and share it with your group. Then come back here and tap Find a radio."],
+    "Before using it here, set the radio up once. LoRa mesh: install the radio's official setup app, connect, and set the LoRa region to US (915 MHz); a radio with no region will not transmit. MeshCore: flash the Companion (Bluetooth) firmware with the MeshCore web flasher and pick your area's radio settings in the MeshCore app. Keep the default public channel to reach people nearby, or make a private one and share it with your group. Then come back here and tap Find a radio."],
   ["How far does it reach?", "waves",
     "Expect about 1 to 3 miles between handheld radios in towns or woods, and 5 to 10 miles or more with a clear line of sight, such as from a hilltop. Hills, buildings and bodies block the signal: hold the radio high, away from your body, or put it on a pack strap. Each extra radio in between extends the range."],
   ["What to expect", "chat",

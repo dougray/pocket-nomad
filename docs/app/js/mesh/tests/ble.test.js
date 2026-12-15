@@ -199,7 +199,7 @@ test("a device that is not a mesh radio fails without retrying", async () => {
   t.connect(device.id);
   await tick();
   const failed = events.find((e) => e.type === "connectFailed");
-  assert.equal(failed.reason, "This device is not a Meshtastic or MeshCore radio.");
+  assert.equal(failed.reason, "This device is not a LoRa mesh or MeshCore radio.");
   assert.equal(failed.willRetry, false);
   assert.equal(t.wantedID, null);
 });

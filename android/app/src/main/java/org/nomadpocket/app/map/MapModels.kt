@@ -108,7 +108,7 @@ enum class CoverageLayer(val id: String, val label: String) {
  */
 enum class CoverageNetwork(val id: String, val label: String, val firmware: Firmware?) {
     BOTH("both", "Both networks", null),
-    MESHTASTIC("meshtastic", "Meshtastic only", Firmware.MESHTASTIC),
+    MESHTASTIC("meshtastic", "LoRa mesh only", Firmware.MESHTASTIC),
     MESHCORE("meshcore", "MeshCore only", Firmware.MESHCORE);
 
     fun includes(f: Firmware) = firmware == null || firmware == f

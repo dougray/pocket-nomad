@@ -60,6 +60,6 @@ private fun Section(title: String, icon: ImageVector, text: String) {
             Spacer(Modifier.width(8.dp))
             Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MeshColors.accent)
         }
-        Text(text, fontSize = 17.sp)
+        Text(org.nomadpocket.mesh.RadioNaming.scrub(text), fontSize = 17.sp)
     }
 }

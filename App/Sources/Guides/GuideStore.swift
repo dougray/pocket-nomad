@@ -16,6 +16,17 @@ struct Guide: Codable, Identifiable, Hashable, Sendable {
     let file: String
     let urgent: Bool?
     let keywords: [String]?
+    /// Heading the guide sits under inside its category, if any.
+    var group: String? = nil
+
+    struct Group: Identifiable { let name: String?; let guides: [Guide]; var id: String { name ?? "" } }
+
+    /// Guides under their group headings, groups in the order they first appear.
+    static func grouped(_ guides: [Guide]) -> [Group] {
+        var names: [String?] = []
+        for guide in guides where !names.contains(guide.group) { names.append(guide.group) }
+        return names.map { name in Group(name: name, guides: guides.filter { $0.group == name }) }
+    }
 }
 
 /// The survival guides bundled with the app. They work with nothing downloaded.
@@ -55,7 +66,7 @@ enum GuideStore {
     static func prepareIndex() async {
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
-        let url = URL.cachesDirectory.appending(path: "guides-\(version)-\(build)-v3.nomadidx")
+        let url = URL.cachesDirectory.appending(path: "guides-\(version)-\(build)-v8.nomadidx")
         if !FileManager.default.fileExists(atPath: url.path) {
             let guides = allGuides
             let root = root

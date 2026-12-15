@@ -551,7 +551,7 @@ class MeshBleTransport(context: Context) : MeshTransport {
         val d = device ?: return
         if (toRadio != null && fromRadio != null) {
             readyAnnounced = true
-            emit(MeshTransportEvent.Ready(d.address, nameOf(d, "Meshtastic radio"), Firmware.MESHTASTIC))
+            emit(MeshTransportEvent.Ready(d.address, nameOf(d, "LoRa mesh radio"), Firmware.MESHTASTIC))
         } else if (coreRX != null && coreNotifying) {
             readyAnnounced = true
             emit(MeshTransportEvent.Ready(d.address, nameOf(d, "MeshCore radio"), Firmware.MESHCORE))
@@ -687,14 +687,14 @@ class MeshBleTransport(context: Context) : MeshTransport {
         }
         if (mesh == null) {
             emit(MeshTransportEvent.ConnectFailed(d.address,
-                if (status != BluetoothGatt.GATT_SUCCESS) "Bluetooth error $status" else "This device is not a Meshtastic or MeshCore radio."))
+                if (status != BluetoothGatt.GATT_SUCCESS) "Bluetooth error $status" else "This device is not a LoRa mesh or MeshCore radio."))
             return
         }
         toRadio = mesh.getCharacteristic(MeshBleUuid.TO_RADIO)
         fromRadio = mesh.getCharacteristic(MeshBleUuid.FROM_RADIO)
         fromNum = mesh.getCharacteristic(MeshBleUuid.FROM_NUM)
         if (toRadio == null || fromRadio == null) {
-            emit(MeshTransportEvent.ConnectFailed(d.address, "This radio's firmware is too old or not Meshtastic."))
+            emit(MeshTransportEvent.ConnectFailed(d.address, "This radio's firmware is too old or not supported."))
             return
         }
         fromRadio?.let { if (it.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0) enqueue(Op.Notify(it)) }

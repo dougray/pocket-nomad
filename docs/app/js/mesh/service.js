@@ -590,7 +590,7 @@ export class MeshService {
         this._clearHandshakeTimer();
         this._setConnection("connected", this._currentDeviceName);
         if (this.radio.region === 0) {
-          this.notice = "This radio has no region set. Set it to US 915 MHz in the Meshtastic app, or it will not transmit.";
+          this.notice = "This radio has no region set. Set it to US 915 MHz in the radio's setup app, or it will not transmit.";
         }
         this._scheduleSave();
         break;

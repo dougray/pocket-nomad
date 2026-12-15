@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum ToolKind: String, CaseIterable, Identifiable, Hashable {
-    case compass, sos, morse, water, medicalID, checklists, sun, antenna, solarNode
+    case compass, sos, morse, water, medicalID, checklists, sun, antenna, solarNode, calculators
 
     var id: String { rawValue }
 
@@ -16,6 +16,7 @@ enum ToolKind: String, CaseIterable, Identifiable, Hashable {
         case .sun: "Daylight"
         case .antenna: "Antenna Lengths"
         case .solarNode: "Solar Node Power"
+        case .calculators: "Pocket Calculators"
         }
     }
 
@@ -30,6 +31,7 @@ enum ToolKind: String, CaseIterable, Identifiable, Hashable {
         case .sun: "sun.horizon.fill"
         case .antenna: "antenna.radiowaves.left.and.right"
         case .solarNode: "battery.100.bolt"
+        case .calculators: "function"
         }
     }
 
@@ -45,6 +47,7 @@ enum ToolKind: String, CaseIterable, Identifiable, Hashable {
             (.medicalID, ["medical id", "blood type"]),
             (.antenna, ["antenna length", "dipole length", "quarter wave", "half wave", "how long should my antenna", "cut an antenna"]),
             (.solarNode, ["solar node", "solar panel", "node battery", "battery last"]),
+            (.calculators, ["voltage drop", "convert ", "working load", "tank volume"]),
         ]
         return rules.first { _, words in words.contains { q.contains($0) } }?.0
     }
@@ -61,6 +64,7 @@ enum ToolKind: String, CaseIterable, Identifiable, Hashable {
         case .sun: DaylightView()
         case .antenna: AntennaCalcView()
         case .solarNode: SolarNodeView()
+        case .calculators: PocketCalculatorsView()
         }
     }
 }

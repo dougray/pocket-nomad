@@ -1305,7 +1305,7 @@ class MeshService(
     fun applyMeshtastic(region: Long, modemPreset: Long, usePreset: Boolean = true) {
         if (_apply.value.isBusy) return
         if (firmware != Firmware.MESHTASTIC || !connection.isConnected || radio.myNodeNum == 0L) {
-            _apply.value = RadioApplyState.Failed("Connect the Meshtastic radio first.")
+            _apply.value = RadioApplyState.Failed("Connect the LoRa mesh radio first.")
             return
         }
         if (MeshtasticRegions.of(region) == null) {

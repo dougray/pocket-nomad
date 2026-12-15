@@ -6,9 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Mesh Coverage Map</title>
-<meta name="description" content="A public map of where Meshtastic and MeshCore mesh radios reach, built from privacy-filtered files that Pocket Nomad users choose to share.">
+<meta name="description" content="A public map of where LoRa mesh and MeshCore mesh radios reach, built from privacy-filtered files that Pocket Nomad users choose to share.">
 <meta property="og:title" content="Pocket Nomad mesh coverage map">
-<meta property="og:description" content="Where Meshtastic and MeshCore radios reach, from privacy-filtered files people chose to share.">
+<meta property="og:description" content="Where LoRa mesh and MeshCore radios reach, from privacy-filtered files people chose to share.">
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="anonymous">
 <style>
@@ -115,7 +115,7 @@
   <div class="wrap">
     <a class="brand" href="../"><img src="../appstore/logo.png" alt="">Pocket Nomad</a>
     <h1>Mesh <span>coverage map</span></h1>
-    <p class="lede">Where Meshtastic and MeshCore radios have been heard, from privacy-filtered files that Pocket Nomad users chose to share. Each hexagon is about 350 m across and shows the best signal anyone recorded there.</p>
+    <p class="lede">Where LoRa mesh and MeshCore radios have been heard, from privacy-filtered files that Pocket Nomad users chose to share. Each hexagon is about 350 m across and shows the best signal anyone recorded there.</p>
   </div>
 </header>
 
@@ -134,7 +134,7 @@
           <h2 id="fw-label">Firmware</h2>
           <div class="seg" role="group" aria-labelledby="fw-label" id="firmware">
             <button type="button" data-fw="all" aria-pressed="true">All</button>
-            <button type="button" data-fw="meshtastic" aria-pressed="false" title="Cells where a Meshtastic radio was heard">Mesh&shy;tastic</button>
+            <button type="button" data-fw="meshtastic" aria-pressed="false" title="Cells where a LoRa mesh radio was heard">LoRa mesh</button>
             <button type="button" data-fw="meshcore" aria-pressed="false" title="Cells where a MeshCore radio was heard">Mesh&shy;Core</button>
             <button type="button" data-fw="both" aria-pressed="false" title="Cells where both were heard">Both</button>
           </div>

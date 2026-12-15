@@ -66,6 +66,7 @@ import org.nomadpocket.mesh.Mesh
 import org.nomadpocket.app.ui.Footnote
 import org.nomadpocket.app.ui.LabeledRow
 import org.nomadpocket.mesh.Firmware
+import org.nomadpocket.mesh.displayName
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
@@ -225,7 +226,7 @@ fun KnownRadiosSheet(mapCenter: LatLng?, onDismiss: () -> Unit) {
         Footnote(
             if (center == null) "Waiting for GPS. Radios are kept around where you are."
             else (if (usingGPS) "Keeps radios around where you are. " else "No GPS fix yet, so this keeps radios around the middle of the map: move the map to your area first. ") +
-                "Gets the public lists from meshmap.net (Meshtastic radios heard by the official MQTT server) and map.meshcore.io (MeshCore radios that uploaded their adverts), about 5 to 60 MB, and keeps only radios near you. Needs internet once. Your location isn't sent. Radios with ⛔, 🛑 or 🚫 in their name are left out.",
+                "Gets the public lists from meshmap.net (LoRa mesh radios heard by the community MQTT server) and map.meshcore.io (MeshCore radios that uploaded their adverts), about 5 to 60 MB, and keeps only radios near you. Needs internet once. Your location isn't sent. Radios with ⛔, 🛑 or 🚫 in their name are left out.",
             Modifier.padding(top = 6.dp),
         )
         if (store.updated != null) {
@@ -418,7 +419,7 @@ fun TapDetailSheet(tap: MapTap, onDismiss: () -> Unit) {
                     Text(n.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
                 val heard = n.lastHeardMillis?.let { "heard " + DateUtils.getRelativeTimeSpanString(it).toString().lowercase() } ?: "not heard yet"
-                Text("${if (n.firmware == Firmware.MESHCORE) "MeshCore" else "Meshtastic"} · $heard", Modifier.padding(top = 6.dp),
+                Text("${n.firmware.displayName} · $heard", Modifier.padding(top = 6.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(CoordinateFormat.decimal(n.latitude, n.longitude), fontFamily = FontFamily.Monospace,
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -462,7 +463,7 @@ private fun KnownRadioDetail(radio: KnownRadio) {
             Box(Modifier.size(14.dp).background(RadioColors.color(radio.firmware), CircleShape))
             Text(radio.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2)
         }
-        LabeledRow(tr("System"), if (radio.firmware == Firmware.MESHCORE) "MeshCore" else "Meshtastic")
+        LabeledRow(tr("System"), radio.firmware.displayName)
         LabeledRow(tr("Type"), radio.roleLabel)
         radio.lastSeen?.let { LabeledRow(tr("Last reported"), DateUtils.getRelativeTimeSpanString(it.toEpochMilli()).toString()) }
         LabeledRow(tr("Position"), CoordinateFormat.decimal(radio.latitude, radio.longitude))

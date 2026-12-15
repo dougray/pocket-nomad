@@ -11,6 +11,8 @@ data class Guide(
     val file: String,
     val urgent: Boolean,
     val keywords: List<String>,
+    /** Heading the guide sits under inside its category, if any. */
+    val group: String? = null,
 )
 
 data class GuideCategory(
@@ -98,11 +100,16 @@ class GuideLibrary(val categories: List<GuideCategory>, val checklists: List<Che
                             file = g.getString("file"),
                             urgent = g.optBoolean("urgent", false),
                             keywords = g.optJSONArray("keywords")?.strings() ?: emptyList(),
+                            group = g.optString("group").ifBlank { null },
                         )
                     },
                 )
             }
         }
+
+        /** Guides under their group headings, groups in the order they first appear. */
+        fun grouped(guides: List<Guide>): List<Pair<String?, List<Guide>>> =
+            guides.groupBy { it.group }.map { (name, list) -> name to list }
 
         fun parseChecklists(json: String): List<Checklist> {
             val arr = JSONArray(json)
@@ -123,6 +130,7 @@ class GuideLibrary(val categories: List<GuideCategory>, val checklists: List<Che
         private fun load(context: Context): GuideLibrary {
             val assets = context.assets
             fun read(name: String) = runCatching { assets.open("$ROOT/$name").bufferedReader().use { it.readText() } }.getOrNull()
+                ?.let { org.nomadpocket.mesh.RadioNaming.scrub(it) }
             val categories = read("index.json")?.let { runCatching { parseIndex(it) }.getOrNull() } ?: emptyList()
             val checklists = read("checklists.json")?.let { runCatching { parseChecklists(it) }.getOrNull() } ?: emptyList()
             return GuideLibrary(categories, checklists)
@@ -135,6 +143,7 @@ class GuideLibrary(val categories: List<GuideCategory>, val checklists: List<Che
 
         fun html(context: Context, guide: Guide): String =
             runCatching { context.assets.open("$ROOT/${guide.file}").bufferedReader().use { it.readText() } }
+                .map { org.nomadpocket.mesh.RadioNaming.scrub(it) }
                 .getOrDefault("<p>This guide is missing.</p>")
     }
 }

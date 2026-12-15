@@ -24,9 +24,8 @@ class AisTest {
                 server.accept().use { s ->
                     s.getOutputStream().write("RTL0".toByteArray() + ByteArray(8)); s.getOutputStream().flush()
                     val inp = DataInputStream(s.getInputStream())
-                    Thread.sleep(200)
-                    while (inp.available() >= 5) { val c = inp.readUnsignedByte(); cmds += c to (inp.readInt().toLong() and 0xFFFFFFFFL) }
                     s.getOutputStream().write(iq); s.getOutputStream().flush()
+                    finishFakeRtlTcp(s, inp, cmds)
                 }
             } catch (_: java.io.IOException) { }
         }
@@ -34,7 +33,7 @@ class AisTest {
         val sock = Socket("127.0.0.1", server.localPort); sock.soTimeout = 20000
         val ships = ArrayList<SdrShip>()
         RtlAis.receive(sock, { true }, channelMillis) { ships += it }
-        sock.close(); server.close()
+        sock.close(); th.join(5000); server.close()
         return ships to cmds
     }
 
@@ -91,15 +90,14 @@ class AisTest {
                         Thread.sleep(30)
                         while (inp.available() >= 5) { val c = inp.readUnsignedByte(); cmds += c to (inp.readInt().toLong() and 0xFFFFFFFFL) }
                     }
-                    Thread.sleep(100)
-                    while (inp.available() >= 5) { val c = inp.readUnsignedByte(); cmds += c to (inp.readInt().toLong() and 0xFFFFFFFFL) }
+                    finishFakeRtlTcp(s, inp, cmds)
                 }
             } catch (_: java.io.IOException) { }
         }
         th.isDaemon = true; th.start()
         val sock = Socket("127.0.0.1", server.localPort); sock.soTimeout = 20000
         RtlAis.receive(sock, { true }, channelMillis = 5, now = { t += 3; t }) { }
-        sock.close(); server.close()
+        sock.close(); th.join(5000); server.close()
         val freqs = cmds.filter { it.first == 0x01 }.map { it.second }
         assertTrue(freqs.size >= 3 && freqs.toSet() == setOf(161_975_000L, 162_025_000L))
     }

@@ -62,6 +62,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -102,6 +104,7 @@ import org.nomadpocket.app.ui.Footnote
 import org.nomadpocket.mesh.CoverageData
 import org.nomadpocket.mesh.CoverageShare
 import org.nomadpocket.mesh.Firmware
+import org.nomadpocket.mesh.displayName
 import org.nomadpocket.mesh.MapNode
 import org.nomadpocket.mesh.Mesh
 import org.nomadpocket.mesh.RadiosHeard
@@ -129,6 +132,7 @@ private const val SRC_CELLS = "coverage-cells"
 private const val SRC_APRS = "aprs-stations"
 private const val SRC_QUAKES = "quakes"
 private const val SRC_BALLOONS = "balloons"
+private const val SRC_CAMERAS = "cameras"
 private const val SRC_FAVORITES = "favorites"
 private const val SRC_GOTO = "goto-line"
 private const val SRC_AIRCRAFT = "sdr-aircraft"
@@ -147,6 +151,7 @@ fun MapScreen(onCoverageSettings: () -> Unit) {
     var showAprs by remember { mutableStateOf(prefs.getBoolean("showAprs", true)) }
     var showQuakes by remember { mutableStateOf(prefs.getBoolean("showQuakes", true)) }
     var showBalloons by remember { mutableStateOf(prefs.getBoolean("showBalloons", true)) }
+    var showCameras by remember { mutableStateOf(prefs.getBoolean("showCameras", false)) }
     var showShapes by remember { mutableStateOf(prefs.getBoolean("showShapes", true)) }
     var showFavorites by remember { mutableStateOf(prefs.getBoolean("showFavorites", true)) }
     var showSearch by remember { mutableStateOf(false) }
@@ -388,6 +393,14 @@ fun MapScreen(onCoverageSettings: () -> Unit) {
     // Weather balloons and their predicted landings (from Conditions), for chasing a landed sonde.
     val balloons = if (showBalloons) conditions.balloons?.value ?: emptyList() else emptyList()
     LaunchedEffect(style, balloons) { style?.source(SRC_BALLOONS)?.setGeoJson(balloonFeatures(balloons, System.currentTimeMillis())) }
+    // Mapped surveillance cameras (OpenStreetMap), off by default.
+    val appContext = LocalContext.current
+    val cameraStore = remember { CameraStore.get(appContext) }
+    val cameraState by cameraStore.state.collectAsState()
+    val cameraScope = rememberCoroutineScope()
+    var cameras by remember { mutableStateOf<List<MappedCamera>>(emptyList()) }
+    LaunchedEffect(showCameras, cameraState.version) { cameras = if (showCameras) cameraStore.all() else emptyList() }
+    LaunchedEffect(style, cameras) { style?.source(SRC_CAMERAS)?.setGeoJson(cameraFeatures(cameras)) }
     // Ham APRS stations heard by the TNC.
     val aprs = if (showAprs && org.nomadpocket.ham.Ham.isInitialized) org.nomadpocket.ham.Ham.service.stations.filter { it.hasPosition } else emptyList()
     LaunchedEffect(style, aprs) { style?.source(SRC_APRS)?.setGeoJson(aprsFeatures(aprs)) }
@@ -454,6 +467,14 @@ fun MapScreen(onCoverageSettings: () -> Unit) {
                     }
                     CheckItem(tr("Weather balloons (Conditions)"), Icons.Filled.Contactless, showBalloons) {
                         showBalloons = !showBalloons; prefs.edit().putBoolean("showBalloons", showBalloons).apply()
+                    }
+                    CheckItem(tr("Surveillance cameras (OpenStreetMap)"), Icons.Filled.Contactless, showCameras) {
+                        showCameras = !showCameras; prefs.edit().putBoolean("showCameras", showCameras).apply()
+                    }
+                    if (showCameras && cameraState.cellCount == 0) {
+                        DropdownMenuItem(text = { Text(tr(if (cameraState.downloading) "Downloading mapped cameras…" else "Get mapped cameras near here")) },
+                            leadingIcon = { Icon(Icons.Filled.Download, null) }, enabled = !cameraState.downloading,
+                            onClick = { map?.cameraPosition?.target?.let { c -> cameraScope.launch { cameraStore.downloadAround(c.latitude, c.longitude, 10.0) } } })
                     }
                     CheckItem(tr("Ham APRS stations heard"), Icons.Filled.Contactless, showAprs) {
                         showAprs = !showAprs; prefs.edit().putBoolean("showAprs", showAprs).apply()
@@ -626,6 +647,12 @@ private fun nodeFeatures(direct: List<MapNode>, meshKnown: List<MapNode>) =
     }
 })
 
+/** Mapped cameras as dots; `alpr` is 1 for licence-plate readers. */
+internal fun cameraFeatures(list: List<MappedCamera>): FeatureCollection =
+    FeatureCollection.fromFeatures(list.map { c ->
+        Feature.fromGeometry(Point.fromLngLat(c.lon, c.lat)).apply { addNumberProperty("alpr", if (c.alpr) 1 else 0) }
+    })
+
 /** Each balloon where last heard (kind 0), its predicted landing (kind 1) and a line between them. */
 internal fun balloonFeatures(list: List<org.nomadpocket.app.conditions.Balloon>, now: Long): FeatureCollection {
     val metric = java.util.Locale.getDefault().country !in setOf("US", "LR", "MM")
@@ -734,7 +761,7 @@ private fun cellOutlineColor(): Expression =
 
 /** Known radios under coverage, under live nodes, under pins. */
 private fun addLayers(style: Style) {
-    listOf(SRC_QUAKES, SRC_BALLOONS, SRC_KNOWN, SRC_CELLS, SRC_APRS, SRC_NODES, SRC_PINS, SRC_FAVORITES, SRC_GOTO, SRC_ROUTE, SRC_AIRCRAFT, SRC_PATH, SRC_POTA, SRC_NVIS).forEach {
+    listOf(SRC_QUAKES, SRC_BALLOONS, SRC_CAMERAS, SRC_KNOWN, SRC_CELLS, SRC_APRS, SRC_NODES, SRC_PINS, SRC_FAVORITES, SRC_GOTO, SRC_ROUTE, SRC_AIRCRAFT, SRC_PATH, SRC_POTA, SRC_NVIS).forEach {
         style.addSource(GeoJsonSource(it, FeatureCollection.fromFeatures(emptyList())))
     }
     style.addLayer(CircleLayer(SRC_AIRCRAFT, SRC_AIRCRAFT).withProperties(
@@ -816,6 +843,13 @@ private fun addLayers(style: Style) {
         PropertyFactory.textColor(teal), PropertyFactory.textHaloColor(android.graphics.Color.BLACK),
         PropertyFactory.textHaloWidth(1.5f), PropertyFactory.textOptional(true))
         .withFilter(Expression.eq(Expression.geometryType(), "Point")))
+    // Mapped cameras: plate readers red, others orange, small dots with no labels.
+    style.addLayer(CircleLayer(SRC_CAMERAS, SRC_CAMERAS).withProperties(
+        PropertyFactory.circleRadius(4.5f),
+        PropertyFactory.circleColor(Expression.switchCase(eq(get("alpr"), literal(1)),
+            color(android.graphics.Color.rgb(255, 59, 48)), color(android.graphics.Color.rgb(255, 149, 0)))),
+        PropertyFactory.circleOpacity(0.9f),
+        PropertyFactory.circleStrokeColor(android.graphics.Color.WHITE), PropertyFactory.circleStrokeWidth(1f)))
     style.addLayer(CircleLayer(SRC_KNOWN, SRC_KNOWN).withProperties(
         PropertyFactory.circleColor(firmwareColor()),
         PropertyFactory.circleRadius(Expression.switchCase(eq(get("big"), literal(1)), literal(6.5f), literal(4f))),
@@ -975,7 +1009,7 @@ private fun CoverageLegend(all: CoverageData, coverage: CoverageData, mode: Cove
             if (bothNetworks || network != CoverageNetwork.BOTH) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Firmware.entries.filter { network.includes(it) }.forEach { f ->
-                        RingDot(RadioColors.color(f), "${if (f == Firmware.MESHCORE) "MeshCore" else "Meshtastic"} ${counts[f] ?: 0}")
+                        RingDot(RadioColors.color(f), "${f.displayName} ${counts[f] ?: 0}")
                     }
                     if (shared && network == CoverageNetwork.BOTH) RingDot(Color.White, "Both")
                 }
@@ -1028,7 +1062,7 @@ private fun RadioLegend(heard: String?, unidentified: List<UnidentifiedRepeater>
                     else "Repeaters $shown$more, not identified", style = MaterialTheme.typography.labelSmall)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LegendDot(RadioColors.meshtastic, "Meshtastic")
+                LegendDot(RadioColors.meshtastic, Firmware.MESHTASTIC.displayName)
                 LegendDot(RadioColors.meshcore, "MeshCore")
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

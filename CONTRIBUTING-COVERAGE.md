@@ -1,7 +1,7 @@
 # Contributing mesh coverage
 
 The public coverage map at <https://www.pocketnomad.us/coverage/> shows where
-Meshtastic and MeshCore radios have been heard. It is built from files that
+LoRa mesh and MeshCore radios have been heard. It is built from files that
 Pocket Nomad users export and send in by hand. There is no server and nothing
 is uploaded automatically.
 

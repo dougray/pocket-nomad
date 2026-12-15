@@ -975,7 +975,7 @@
         },
         {
           "id": "meshtastic",
-          "title": "Meshtastic and LoRa Mesh",
+          "title": "LoRa Mesh Radios",
           "summary": "Off-grid text messaging with no license. Range and privacy.",
           "file": "radio-comms/meshtastic.html",
           "urgent": false,

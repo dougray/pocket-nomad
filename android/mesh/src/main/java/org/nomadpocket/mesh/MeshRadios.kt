@@ -263,7 +263,7 @@ class MeshRadios(
     /** Screenshots and demos: both slots show a made-up connected radio. */
     fun loadDemo() {
         val t = now()
-        link(Firmware.MESHTASTIC).loadDemoRadio(Firmware.MESHTASTIC, "Demo Meshtastic", 0xD0001, 84, "LongFast",
+        link(Firmware.MESHTASTIC).loadDemoRadio(Firmware.MESHTASTIC, "Demo LoRa mesh", 0xD0001, 84, "LongFast",
             listOf(MeshNode(0xA001, longName = "Ana", shortName = "ANA", lastHeardMillis = t - 120_000, snr = 6.5f),
                 MeshNode(0xA003, longName = "Cherry Creek", shortName = "CC", lastHeardMillis = t - 900_000, snr = -4f)),
             listOf("Anyone on the trail today?", "Signal check from the creek"))

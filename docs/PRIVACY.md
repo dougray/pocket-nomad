@@ -72,7 +72,7 @@ Location is never sent anywhere by the app on its own.
 
 ## Bluetooth and mesh radios
 
-Pocket Nomad talks to your own Meshtastic or MeshCore radio over Bluetooth.
+Pocket Nomad talks to your own LoRa mesh or MeshCore radio over Bluetooth.
 What you send through the radio is, by design, transmitted over the air to
 other people's radios:
 
@@ -87,7 +87,7 @@ other people's radios:
 Other people's messages, names and positions that your radio hears are stored
 on your phone as described above.
 
-The drive-mode ping test transmits a small test packet (Meshtastic) or a short
+The drive-mode ping test transmits a small test packet (LoRa mesh) or a short
 "Pocket Nomad ping" direct message (MeshCore) to the radio you choose, at most
 once every 45 seconds. It does not include your location.
 

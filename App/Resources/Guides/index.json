@@ -97,7 +97,15 @@
             "fire",
             "chemical burn",
             "blister",
-            "sunburn"
+            "sunburn",
+            "rope burn",
+            "friction burn",
+            "concrete burn",
+            "cement burn",
+            "wet cement",
+            "lime burn",
+            "acid burn",
+            "hot metal"
           ]
         },
         {
@@ -111,7 +119,11 @@
             "broken bone",
             "splint",
             "sling",
-            "dislocation"
+            "dislocation",
+            "fell",
+            "fall from height",
+            "fell off a roof",
+            "fell off a ladder"
           ]
         },
         {
@@ -257,7 +269,8 @@
             "frostnip",
             "cold",
             "numb fingers",
-            "toes"
+            "toes",
+            "wind chill frostbite"
           ]
         },
         {
@@ -303,7 +316,11 @@
             "infection",
             "tetanus",
             "stitches",
-            "puncture"
+            "puncture",
+            "stepped on a nail",
+            "nail through foot",
+            "rusty nail",
+            "nail puncture"
           ]
         },
         {
@@ -354,7 +371,11 @@
             "naloxone",
             "narcan",
             "swallowed",
-            "chemical"
+            "thinner",
+            "solvent",
+            "chemical",
+            "mixed bleach and ammonia",
+            "cannot breathe fumes"
           ]
         },
         {
@@ -392,11 +413,17 @@
           "file": "first-aid/eye-injuries.html",
           "urgent": false,
           "keywords": [
+            "metal shaving",
+            "brake fluid in eye",
             "eye",
             "chemical in eye",
             "eye injury",
             "foreign object",
-            "flush"
+            "flush",
+            "battery acid in eye",
+            "acid in eye",
+            "chemical splash",
+            "bleach in eye"
           ]
         },
         {
@@ -975,7 +1002,7 @@
         },
         {
           "id": "meshtastic",
-          "title": "Meshtastic and LoRa Mesh",
+          "title": "LoRa Mesh Radios",
           "summary": "Off-grid text messaging with no license. Range and privacy.",
           "file": "radio-comms/meshtastic.html",
           "urgent": false,
@@ -1127,6 +1154,666 @@
             "pat",
             "packet",
             "rms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "Pocket Reference",
+      "symbol": "ruler.fill",
+      "summary": "Shop and field numbers: units, wire, bolts, pipe, gases, weather, maps.",
+      "guides": [
+        {
+          "id": "ref-unit-conversions",
+          "title": "Unit Conversions",
+          "summary": "Length, area, volume, weight, pressure, speed, power, temperature.",
+          "file": "reference/unit-conversions.html",
+          "urgent": false,
+          "group": "Math and units",
+          "keywords": [
+            "convert",
+            "conversion",
+            "units",
+            "metric",
+            "imperial",
+            "inches to cm",
+            "feet to meters",
+            "gallons to liters",
+            "pounds to kilograms",
+            "psi",
+            "horsepower",
+            "torque",
+            "fahrenheit",
+            "celsius"
+          ]
+        },
+        {
+          "id": "ref-constants",
+          "title": "Physical Constants",
+          "summary": "Light, gravity, charge, gas constant and more.",
+          "file": "reference/constants.html",
+          "urgent": false,
+          "group": "Math and units",
+          "keywords": [
+            "constants",
+            "speed of light",
+            "gravity",
+            "avogadro",
+            "planck",
+            "boltzmann",
+            "gas constant",
+            "codata"
+          ]
+        },
+        {
+          "id": "ref-geometry",
+          "title": "Geometry",
+          "summary": "Areas, volumes, right triangles, angles.",
+          "file": "reference/geometry.html",
+          "urgent": false,
+          "group": "Math and units",
+          "keywords": [
+            "geometry",
+            "area",
+            "volume",
+            "circle",
+            "triangle",
+            "pythagorean",
+            "sine",
+            "cosine",
+            "tangent",
+            "sphere",
+            "cylinder"
+          ]
+        },
+        {
+          "id": "ref-wire-gauge",
+          "title": "Copper Wire Gauge",
+          "summary": "AWG diameter, resistance and weight.",
+          "file": "reference/wire-gauge.html",
+          "urgent": false,
+          "group": "Electrical",
+          "keywords": [
+            "awg",
+            "wire gauge",
+            "copper",
+            "resistance",
+            "voltage drop",
+            "diameter",
+            "conductor size"
+          ]
+        },
+        {
+          "id": "ref-circuits",
+          "title": "Circuits and Power",
+          "summary": "Ohm's law, series and parallel, AC and three-phase.",
+          "file": "reference/circuits.html",
+          "urgent": false,
+          "group": "Electrical",
+          "keywords": [
+            "ohm",
+            "ohm's law",
+            "volts",
+            "amps",
+            "watts",
+            "resistor",
+            "series",
+            "parallel",
+            "reactance",
+            "three phase",
+            "power factor"
+          ]
+        },
+        {
+          "id": "ref-batteries-motors",
+          "title": "Batteries and Motors",
+          "summary": "Cell voltages, lead-acid care, motor speed.",
+          "file": "reference/batteries-motors.html",
+          "urgent": false,
+          "group": "Electrical",
+          "keywords": [
+            "battery",
+            "cell",
+            "lead acid",
+            "specific gravity",
+            "hydrometer",
+            "motor",
+            "rpm",
+            "synchronous speed",
+            "slip",
+            "horsepower"
+          ]
+        },
+        {
+          "id": "ref-bolts-threads",
+          "title": "Bolts and Torque",
+          "summary": "Torque formula, hole spacing, shear strength, number sizes.",
+          "file": "reference/bolts-threads.html",
+          "urgent": false,
+          "group": "Fasteners",
+          "keywords": [
+            "bolt",
+            "torque",
+            "preload",
+            "edge distance",
+            "shear strength",
+            "number size",
+            "fastener"
+          ]
+        },
+        {
+          "id": "ref-drill-tap",
+          "title": "Drill and Tap Sizes",
+          "summary": "Tap drills for inch, metric and pipe threads.",
+          "file": "reference/drill-tap.html",
+          "urgent": false,
+          "group": "Fasteners",
+          "keywords": [
+            "tap drill",
+            "tap",
+            "thread",
+            "drill size",
+            "npt",
+            "pipe thread",
+            "metric thread",
+            "unc",
+            "unf",
+            "pitch"
+          ]
+        },
+        {
+          "id": "ref-screws-nails",
+          "title": "Nails and Wood Screws",
+          "summary": "Penny sizes, spikes, screw gauges, lead holes.",
+          "file": "reference/screws-nails.html",
+          "urgent": false,
+          "group": "Fasteners",
+          "keywords": [
+            "nail",
+            "penny",
+            "16d",
+            "spike",
+            "wood screw",
+            "screw gauge",
+            "pilot hole",
+            "lead hole"
+          ]
+        },
+        {
+          "id": "ref-lumber",
+          "title": "Lumber Sizes",
+          "summary": "What a 2×4 or 1×6 really measures.",
+          "file": "reference/lumber.html",
+          "urgent": false,
+          "group": "Carpentry and construction",
+          "keywords": [
+            "lumber",
+            "2x4",
+            "2x6",
+            "board",
+            "dimension lumber",
+            "actual size",
+            "nominal size",
+            "timber"
+          ]
+        },
+        {
+          "id": "ref-roofing",
+          "title": "Roof Pitch and Rafters",
+          "summary": "Pitch, rafter length, stairs, roofing labor.",
+          "file": "reference/roofing.html",
+          "urgent": false,
+          "group": "Carpentry and construction",
+          "keywords": [
+            "roof",
+            "pitch",
+            "rafter",
+            "rise",
+            "run",
+            "stairs",
+            "riser",
+            "tread",
+            "shingle",
+            "roofing"
+          ]
+        },
+        {
+          "id": "ref-concrete",
+          "title": "Concrete and Mortar",
+          "summary": "Rebar sizes, slump, form removal, mortar mixes.",
+          "file": "reference/concrete.html",
+          "urgent": false,
+          "group": "Carpentry and construction",
+          "keywords": [
+            "concrete",
+            "rebar",
+            "reinforcing bar",
+            "slump",
+            "mortar",
+            "cement",
+            "forms",
+            "cubic yard",
+            "masonry"
+          ]
+        },
+        {
+          "id": "ref-rope-chain",
+          "title": "Rope and Rigging Rules",
+          "summary": "Safety factors, knots, sling angle, end fittings.",
+          "file": "reference/rope-chain.html",
+          "urgent": false,
+          "group": "Rigging",
+          "keywords": [
+            "rope",
+            "sling",
+            "rigging",
+            "knot",
+            "sling angle",
+            "safety factor",
+            "wire rope",
+            "working load",
+            "hoist",
+            "swl"
+          ]
+        },
+        {
+          "id": "ref-pipe-fittings",
+          "title": "Pipe and Fittings",
+          "summary": "Inside diameters and fitting allowances.",
+          "file": "reference/pipe-fittings.html",
+          "urgent": false,
+          "group": "Plumbing",
+          "keywords": [
+            "pipe size",
+            "pipe diameter",
+            "copper pipe",
+            "steel pipe",
+            "type k",
+            "type l",
+            "type m",
+            "fitting",
+            "elbow",
+            "tee",
+            "plumbing"
+          ]
+        },
+        {
+          "id": "ref-friction-pumps",
+          "title": "Friction, Pumps and Tanks",
+          "summary": "Friction loss in pipe, pump horsepower, tank gallons.",
+          "file": "reference/friction-pumps.html",
+          "urgent": false,
+          "group": "Plumbing",
+          "keywords": [
+            "friction loss",
+            "friction loss in pipe",
+            "hazen williams",
+            "head loss",
+            "pump",
+            "pump horsepower",
+            "head",
+            "water pressure",
+            "tank",
+            "tank capacity",
+            "gallons",
+            "gpm"
+          ]
+        },
+        {
+          "id": "ref-metals",
+          "title": "Metals",
+          "summary": "Weights, melting points, spark test, carbon steel.",
+          "file": "reference/metals.html",
+          "urgent": false,
+          "group": "Metalwork and shop",
+          "keywords": [
+            "metal",
+            "steel",
+            "density",
+            "weight of metal",
+            "melting point",
+            "spark test",
+            "carbon steel",
+            "identify metal"
+          ]
+        },
+        {
+          "id": "ref-machining",
+          "title": "Cutting Speeds",
+          "summary": "Drill, lathe and mill speeds, feeds and saw blades.",
+          "file": "reference/machining.html",
+          "urgent": false,
+          "group": "Metalwork and shop",
+          "keywords": [
+            "cutting speed",
+            "lathe",
+            "lathe speed",
+            "milling",
+            "drill speed",
+            "rpm",
+            "feed rate",
+            "machining",
+            "bandsaw blade",
+            "teeth per inch"
+          ]
+        },
+        {
+          "id": "ref-glues-paint",
+          "title": "Glues and Paint",
+          "summary": "Wood glues, gluing and painting wood.",
+          "file": "reference/glues-paint.html",
+          "urgent": false,
+          "group": "Finishes and automotive",
+          "keywords": [
+            "glue",
+            "wood glue",
+            "adhesive",
+            "epoxy",
+            "clamp",
+            "paint",
+            "painting",
+            "primer",
+            "stain"
+          ]
+        },
+        {
+          "id": "ref-solvents",
+          "title": "Solvents",
+          "summary": "Flash points, limits and hazards.",
+          "file": "reference/solvents.html",
+          "urgent": false,
+          "group": "Finishes and automotive",
+          "keywords": [
+            "solvent",
+            "flash point",
+            "acetone",
+            "thinner",
+            "mineral spirits",
+            "toluene",
+            "turpentine",
+            "flammable",
+            "antifreeze",
+            "fumes"
+          ]
+        },
+        {
+          "id": "ref-tires-brakes-towing",
+          "title": "Tires, Brake Fluid and Towing",
+          "summary": "Sidewall codes, date code, DOT grades, safety chains.",
+          "file": "reference/tires-brakes-towing.html",
+          "urgent": false,
+          "group": "Finishes and automotive",
+          "keywords": [
+            "tire",
+            "tyre",
+            "tire date code",
+            "sidewall",
+            "treadwear",
+            "tread depth",
+            "brake fluid",
+            "dot 3",
+            "dot 4",
+            "towing",
+            "safety chain",
+            "trailer",
+            "tow bar"
+          ]
+        },
+        {
+          "id": "ref-earth-volumes",
+          "title": "Digging and Hauling",
+          "summary": "Swell, weight per cubic yard, volume states.",
+          "file": "reference/earth-volumes.html",
+          "urgent": false,
+          "group": "Earthwork",
+          "keywords": [
+            "excavation",
+            "cubic yard",
+            "swell",
+            "load factor",
+            "weight of dirt",
+            "weight of gravel",
+            "weight of sand",
+            "compacted",
+            "fill"
+          ]
+        },
+        {
+          "id": "ref-trench-safety",
+          "title": "Trench Slopes",
+          "summary": "OSHA soil types, maximum slopes and rules.",
+          "file": "reference/trench-safety.html",
+          "urgent": false,
+          "group": "Earthwork",
+          "keywords": [
+            "trench",
+            "trench slope",
+            "maximum slope",
+            "type a soil",
+            "type b soil",
+            "type c soil",
+            "shoring",
+            "osha",
+            "excavation safety"
+          ]
+        },
+        {
+          "id": "ref-soil-gravel",
+          "title": "Soil and Gravel",
+          "summary": "Soil classes, sieve sizes, road gravel mix.",
+          "file": "reference/soil-gravel.html",
+          "urgent": false,
+          "group": "Earthwork",
+          "keywords": [
+            "soil",
+            "soil class",
+            "compaction",
+            "proctor",
+            "sieve",
+            "aggregate",
+            "gradation",
+            "gravel road",
+            "road base"
+          ]
+        },
+        {
+          "id": "ref-air-gases",
+          "title": "Air and Gases",
+          "summary": "Oxygen, carbon monoxide and other gas levels.",
+          "file": "reference/air-gases.html",
+          "urgent": false,
+          "group": "Science",
+          "keywords": [
+            "air",
+            "gas",
+            "oxygen level",
+            "hydrogen sulfide",
+            "carbon dioxide",
+            "flammable limits",
+            "propane",
+            "methane"
+          ]
+        },
+        {
+          "id": "ref-elements",
+          "title": "Elements",
+          "summary": "Symbols and atomic weights of all 118.",
+          "file": "reference/elements.html",
+          "urgent": false,
+          "group": "Science",
+          "keywords": [
+            "element",
+            "periodic table",
+            "atomic weight",
+            "atomic number",
+            "symbol"
+          ]
+        },
+        {
+          "id": "ref-chemicals",
+          "title": "Household Chemicals",
+          "summary": "What not to mix, and pH.",
+          "file": "reference/chemicals.html",
+          "urgent": false,
+          "group": "Science",
+          "keywords": [
+            "ph",
+            "acid",
+            "base",
+            "alkaline",
+            "do not mix"
+          ]
+        },
+        {
+          "id": "ref-rocks-minerals",
+          "title": "Rocks and Minerals",
+          "summary": "Mohs hardness and field notes.",
+          "file": "reference/rocks-minerals.html",
+          "urgent": false,
+          "group": "Science",
+          "keywords": [
+            "rock",
+            "mineral",
+            "mohs",
+            "hardness",
+            "quartz",
+            "granite",
+            "geology"
+          ]
+        },
+        {
+          "id": "ref-field-measure",
+          "title": "Field Measurement",
+          "summary": "Chains, pacing, slope and height.",
+          "file": "reference/field-measure.html",
+          "urgent": false,
+          "group": "Field",
+          "keywords": [
+            "surveying",
+            "chain",
+            "links",
+            "rod",
+            "pacing",
+            "pace count",
+            "clinometer",
+            "tree height",
+            "acre"
+          ]
+        },
+        {
+          "id": "ref-map-compass",
+          "title": "Map and Compass",
+          "summary": "Scales, grids, contours and declination.",
+          "file": "reference/map-compass.html",
+          "urgent": false,
+          "group": "Field",
+          "keywords": [
+            "map scale",
+            "utm",
+            "grid reference",
+            "contour",
+            "azimuth",
+            "declination",
+            "compass"
+          ]
+        },
+        {
+          "id": "ref-weather-tables",
+          "title": "Weather Tables",
+          "summary": "Wind chill, heat index, Beaufort and clouds.",
+          "file": "reference/weather-tables.html",
+          "urgent": false,
+          "group": "Field",
+          "keywords": [
+            "wind chill chart",
+            "heat index chart",
+            "beaufort",
+            "gale",
+            "cloud types",
+            "barometer"
+          ]
+        },
+        {
+          "id": "ref-sun-calendar",
+          "title": "Sun and Calendar",
+          "summary": "Twilight, seasons and day of the year.",
+          "file": "reference/sun-calendar.html",
+          "urgent": false,
+          "group": "Field",
+          "keywords": [
+            "twilight",
+            "civil twilight",
+            "sunrise",
+            "season",
+            "leap year",
+            "day of year",
+            "zulu"
+          ]
+        },
+        {
+          "id": "ref-electronic-parts",
+          "title": "Resistors and Capacitors",
+          "summary": "Color code and printed values.",
+          "file": "reference/electronic-parts.html",
+          "urgent": false,
+          "group": "Electronics and computers",
+          "keywords": [
+            "resistor",
+            "color code",
+            "capacitor",
+            "diode",
+            "ohms marking"
+          ]
+        },
+        {
+          "id": "ref-computer-codes",
+          "title": "Ports and ASCII",
+          "summary": "Network ports and character codes.",
+          "file": "reference/computer-codes.html",
+          "urgent": false,
+          "group": "Electronics and computers",
+          "keywords": [
+            "ascii",
+            "hex",
+            "port number",
+            "tcp",
+            "udp",
+            "ip address"
+          ]
+        },
+        {
+          "id": "ref-time-zones",
+          "title": "US Time Zones",
+          "summary": "UTC offsets and daylight saving.",
+          "file": "reference/time-zones.html",
+          "urgent": false,
+          "group": "General",
+          "keywords": [
+            "time zone",
+            "utc offset",
+            "daylight saving",
+            "eastern time",
+            "mountain time",
+            "pacific time"
+          ]
+        },
+        {
+          "id": "ref-coins-paper",
+          "title": "Coins and Paper",
+          "summary": "US coin weights and sizes; paper sizes.",
+          "file": "reference/coins-paper.html",
+          "urgent": false,
+          "group": "General",
+          "keywords": [
+            "coin",
+            "quarter",
+            "dime",
+            "nickel",
+            "coin diameter",
+            "coin weight",
+            "paper size",
+            "letter size"
           ]
         }
       ]

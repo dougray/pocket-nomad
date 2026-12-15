@@ -228,7 +228,7 @@ private fun CoverageContent() {
                 }
             }
             if (samples.any { it.firmware == Firmware.MESHCORE } && samples.any { it.firmware == Firmware.MESHTASTIC }) {
-                ValueRow("  Meshtastic · MeshCore",
+                ValueRow("  LoRa mesh · MeshCore",
                     "${samples.count { it.firmware == Firmware.MESHTASTIC }} · ${samples.count { it.firmware == Firmware.MESHCORE }}")
             }
             if (pings.isNotEmpty()) ValueRow(tr("Drive-test pings"), "${pings.size}")

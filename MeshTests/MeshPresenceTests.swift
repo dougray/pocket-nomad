@@ -236,9 +236,9 @@ final class MeshPresenceTests: XCTestCase {
 
         let text = try String(contentsOf: logURL, encoding: .utf8)
         XCTAssertTrue(text.contains("brief drop ×1"), text)
-        XCTAssertTrue(text.contains("Meshtastic radio dropped, reconnecting (out of range (the link timed out))"), text)
-        XCTAssertTrue(text.contains("Meshtastic radio not nearby"), text)
-        XCTAssertTrue(text.contains("Meshtastic radio not with me today"), text)
+        XCTAssertTrue(text.contains("\(MeshFirmware.meshtastic.displayName) radio dropped, reconnecting (out of range (the link timed out))"), text)
+        XCTAssertTrue(text.contains("\(MeshFirmware.meshtastic.displayName) radio not nearby"), text)
+        XCTAssertTrue(text.contains("\(MeshFirmware.meshtastic.displayName) radio not with me today"), text)
         XCTAssertEqual(text.components(separatedBy: "pings waiting: Waiting for the radio").count - 1, 1,
                        "logged once, for the long drop only")
     }
@@ -330,7 +330,7 @@ final class MeshPresenceTests: XCTestCase {
         let shown = HeardRadios.mapped([repeater, person, noPosition, own, blocked],
                                        isOwn: { num, _ in num == self.me }, blocked: [0xA3])
         XCTAssertEqual(Set(shown.map(\.num)), [0xC0FFEE, 0xA1])
-        XCTAssertEqual(HeardRadios.summary(shown), "1 Meshtastic radio and 1 MeshCore repeater heard")
+        XCTAssertEqual(HeardRadios.summary(shown), "1 \(MeshFirmware.meshtastic.displayName) radio and 1 MeshCore repeater heard")
         XCTAssertEqual(HeardRadios.summary([]), "No radios with a known position heard yet")
 
         // Through MeshService: our own radio is left out even with a position.

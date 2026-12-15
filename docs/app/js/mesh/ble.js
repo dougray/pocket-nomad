@@ -170,7 +170,7 @@ export class WebBluetoothTransport {
           service = await server.getPrimaryService(MeshUUID.meshCoreService);
           firmware = "meshcore";
         } catch {
-          throw Object.assign(new Error("This device is not a Meshtastic or MeshCore radio."), { fatal: true });
+          throw Object.assign(new Error("This device is not a LoRa mesh or MeshCore radio."), { fatal: true });
         }
       }
       this.firmware = firmware;
@@ -178,7 +178,7 @@ export class WebBluetoothTransport {
       else await this._setUpMeshCore(service);
       if (gen !== this._generation) return;
       this._retryDelay = 2000;
-      this._emit({ type: "ready", id: device.id, name: device.name || (firmware === "meshcore" ? "MeshCore radio" : "Meshtastic radio"), firmware });
+      this._emit({ type: "ready", id: device.id, name: device.name || (firmware === "meshcore" ? "MeshCore radio" : "LoRa mesh radio"), firmware });
     } catch (error) {
       if (gen !== this._generation) return;
       const pairing = pairingMessage(error);
@@ -204,7 +204,7 @@ export class WebBluetoothTransport {
       toRadio = await service.getCharacteristic(MeshUUID.toRadio);
       fromRadio = await service.getCharacteristic(MeshUUID.fromRadio);
     } catch {
-      throw Object.assign(new Error("This radio's firmware is too old or not Meshtastic."), { fatal: true });
+      throw Object.assign(new Error("This radio's firmware is too old or not supported."), { fatal: true });
     }
     this.chars = { toRadio, fromRadio };
     try {

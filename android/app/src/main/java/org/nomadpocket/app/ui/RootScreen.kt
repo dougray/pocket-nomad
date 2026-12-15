@@ -83,6 +83,7 @@ import org.nomadpocket.app.tools.DaylightScreen
 import org.nomadpocket.app.tools.MedicalIDScreen
 import org.nomadpocket.app.tools.MorseScreen
 import org.nomadpocket.app.tools.SignalLightScreen
+import org.nomadpocket.app.tools.PocketCalculatorsScreen
 import org.nomadpocket.app.tools.ToolKind
 import org.nomadpocket.app.tools.WaterScreen
 import org.nomadpocket.app.tools.AntennaCalcScreen
@@ -205,6 +206,7 @@ private fun NavGraph(nav: NavHostController, forceDark: Boolean, onForceDark: (B
                     ToolKind.SUN -> SubScreen("Daylight", back) { DaylightScreen(it) }
                     ToolKind.ANTENNA -> SubScreen("Antenna Lengths", back) { AntennaCalcScreen(it) }
                     ToolKind.SOLAR_NODE -> SubScreen("Solar Node Power", back) { SolarNodeScreen(it) }
+                    ToolKind.CALCULATORS -> SubScreen("Pocket Calculators", back) { PocketCalculatorsScreen(it) }
                     null -> SubScreen("Tool", back) { }
                 }
             }

@@ -84,8 +84,8 @@ android {
         applicationId = "org.nomadpocket.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 23
-        versionName = "0.9.12-beta"
+        versionCode = 25
+        versionName = "0.9.14-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

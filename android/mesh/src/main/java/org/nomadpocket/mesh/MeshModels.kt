@@ -22,7 +22,7 @@ val Firmware.rawValue: String get() = name.lowercase(Locale.ROOT)
 
 val Firmware.displayName: String
     get() = when (this) {
-        Firmware.MESHTASTIC -> "Meshtastic"
+        Firmware.MESHTASTIC -> RadioNaming.MESH_NAME
         Firmware.MESHCORE -> "MeshCore"
     }
 

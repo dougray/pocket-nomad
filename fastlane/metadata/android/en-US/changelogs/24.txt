@@ -1,0 +1,1 @@
+New map layer for surveillance cameras that volunteers have mapped in OpenStreetMap (off by default). Directions can steer around them with Avoid mapped cameras and tells you how many a route passes. New travel modes: Hike, Wheelchair or stroller, and Motorcycle. Cameras are only the ones mapped, and many are not. Beta: tell us what breaks.

@@ -24,8 +24,8 @@ enum MeshFirmware: String, Codable, CaseIterable, Comparable, Sendable {
 
     var displayName: String {
         switch self {
-        case .meshtastic: RadioNaming.neutral ? String(localized: "Mesh") : "Meshtastic"
-        case .meshcore: RadioNaming.neutral ? String(localized: "Companion") : "MeshCore"
+        case .meshtastic: RadioNaming.neutral ? "LoRa mesh" : "Meshtastic"
+        case .meshcore: "MeshCore"
         }
     }
 
@@ -281,9 +281,9 @@ enum MeshText {
 }
 
 
-/// What the two radio types are called on screen. An App Store build can set
-/// NEUTRAL_RADIO_NAMES (Config/Shared.xcconfig) to use "Mesh radio" and "Companion radio"
-/// instead of the projects' names; everything else works the same.
+/// What the radio types are called on screen. NEUTRAL_RADIO_NAMES (Config/Shared.xcconfig) says
+/// "LoRa mesh" instead of "Meshtastic" until that project allows its name; MeshCore has, so it
+/// keeps its name. Everything else works the same.
 enum RadioNaming {
     static let neutral: Bool = {
         let v = Bundle.main.object(forInfoDictionaryKey: "PNNeutralRadioNames") as? String
@@ -308,18 +308,28 @@ enum RadioNaming {
     /// Already-built text, swapped only in a neutral build.
     static func scrubIfNeutral(_ text: String) -> String { neutral ? scrub(text) : text }
 
-    /// Swaps the project names in free text (guides, messages) for the neutral ones.
+    /// Swaps the name in free text (guides, messages). Capitalized only, so web addresses, file
+    /// names and search keywords (meshtastic.org, radio-comms/meshtastic.html) stay as they are.
     static func scrub(_ text: String) -> String {
-        var t = text
-        // Whole words only: web addresses and file names (meshtastic.org, map.meshcore.io) stay.
-        let mesh = String(localized: "Mesh radio"), companion = String(localized: "Companion radio")
-        for (a, b) in [("Meshtastic", mesh), ("MeshCore", companion),
-                       ("meshtastic", mesh.lowercased()), ("meshcore", companion.lowercased())] {
-            t = t.replacingOccurrences(of: #"(?<![\w/@.-])"# + a + #"(?![\w/@-]|\.\w)"#, with: b, options: .regularExpression)
-        }
-        for (a, b) in [("radio radios", "radios"), ("radio radio", "radio"), ("Radio radio", "Radio")] {
-            t = t.replacingOccurrences(of: a, with: b)
-        }
-        return t
+        replacements.reduce(text) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
     }
+
+    /// Whole phrases first, so the sentences still read well; the bare name last.
+    private static let replacements = [
+        ("Meshtastic and LoRa Mesh", "LoRa Mesh Radios"),
+        ("Meshtastic is free, open-source software for cheap LoRa radios.",
+         "Many cheap LoRa mesh radios run free, open-source firmware."),
+        ("Charge your Meshtastic device", "Charge your LoRa mesh radio"),
+        ("the Meshtastic app", "the radio's setup app"),
+        ("Meshtastic Project documentation", "Radio firmware documentation"),
+        ("Meshtastic documentation", "Radio firmware documentation"),
+        ("Meshtastic node", "LoRa mesh node"),
+        ("Meshtastic LoRa devices", "LoRa mesh radios"),
+        ("Meshtastic (LoRa)", "LoRa mesh radios"),
+        ("with Meshtastic can", "with a compatible radio can"),
+        ("or Meshtastic first", "or a LoRa mesh radio first"),
+        ("<td>Meshtastic</td>", "<td>LoRa mesh radio</td>"),
+        ("not Meshtastic.", "not supported."),
+        ("Meshtastic", "LoRa mesh"),
+    ]
 }

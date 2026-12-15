@@ -45,9 +45,8 @@ class RtlAprsTest {
                 server.accept().use { s ->
                     s.getOutputStream().write("RTL0".toByteArray() + ByteArray(8)); s.getOutputStream().flush()
                     val inp = DataInputStream(s.getInputStream())
-                    Thread.sleep(200)
-                    while (inp.available() >= 5) { val c = inp.readUnsignedByte(); cmds += c to (inp.readInt().toLong() and 0xFFFFFFFFL) }
                     s.getOutputStream().write(iq); s.getOutputStream().flush()
+                    finishFakeRtlTcp(s, inp, cmds)
                 }
             } catch (_: java.io.IOException) { }
         }
@@ -55,7 +54,7 @@ class RtlAprsTest {
         val sock = Socket("127.0.0.1", server.localPort); sock.soTimeout = 20000
         val got = ArrayList<String>()
         RtlAprs.receive(sock, 144.39, { true }) { got += hex(it) }
-        sock.close(); server.close()
+        sock.close(); th.join(5000); server.close()
         assertTrue(cmds.contains(0x02 to 250_000L) && cmds.contains(0x01 to 144_390_000L))
         return got
     }
