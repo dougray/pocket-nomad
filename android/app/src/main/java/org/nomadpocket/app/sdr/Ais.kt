@@ -129,13 +129,12 @@ class FmChannel(private val average: Int, private val out: (FloatArray, Int) -> 
     private var ai = 0.0; private var aq = 0.0; private var n = 0
     private val buf = FloatArray(1 shl 14)
     private var bn = 0
+    private val pairs = IqPairs()
 
     fun feed(iq: ByteArray, length: Int) {
-        var k = 0
-        while (k + 1 < length) {
-            ai += ((iq[k].toInt() and 0xFF) - 127.5) / 127.5
-            aq += ((iq[k + 1].toInt() and 0xFF) - 127.5) / 127.5
-            k += 2
+        pairs.each(iq, length) { rawI, rawQ ->
+            ai += (rawI - 127.5) / 127.5
+            aq += (rawQ - 127.5) / 127.5
             if (++n == average) {
                 val i = ai / average; val q = aq / average
                 ai = 0.0; aq = 0.0; n = 0

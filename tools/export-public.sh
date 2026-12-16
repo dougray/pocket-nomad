@@ -2,6 +2,7 @@
 # Makes or updates the public copy of Pocket Nomad: the tracked files at HEAD,
 # committed in a separate repository, so this repository's history (which has
 # private test data and device names) is never published.
+# docs/superpowers (internal plans and specs) is left out.
 #
 #   tools/export-public.sh [dest] ["commit message"]     default dest: ../pocket-nomad
 #
@@ -28,6 +29,8 @@ echo "Scanning tracked files..."
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 git archive HEAD | tar -x -C "$TMP"
+# Internal plans and specs describe the private build setup; they stay private.
+rm -rf "$TMP/docs/superpowers"
 gitleaks dir --no-banner --redact --config .gitleaks.toml "$TMP" || die "gitleaks found something"
 
 mkdir -p "$DEST"

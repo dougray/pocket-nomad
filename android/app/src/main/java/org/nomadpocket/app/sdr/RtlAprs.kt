@@ -50,12 +50,11 @@ object RtlAprs {
         private var dc = 0.0
         private val buf = FloatArray(1 shl 15)
         private var bn = 0
+        private val pairs = IqPairs()
         fun feed(iq: ByteArray, length: Int) {
-            var k = 0
-            while (k + 1 < length) {
-                val i = ((iq[k].toInt() and 0xFF) - 127.5) / 127.5
-                val q = ((iq[k + 1].toInt() and 0xFF) - 127.5) / 127.5
-                k += 2
+            pairs.each(iq, length) { rawI, rawQ ->
+                val i = (rawI - 127.5) / 127.5
+                val q = (rawQ - 127.5) / 127.5
                 // phase change since the last sample = instantaneous frequency
                 val re = i * pi + q * pq
                 val im = q * pi - i * pq

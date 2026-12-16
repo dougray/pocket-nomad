@@ -70,6 +70,20 @@ class RtlAprsTest {
         assertEquals(expected(), decodeThroughFakeDriver(fmIq(audio(), noise = 2.0, offsetHz = 0.0)))
     }
 
+    /** The same radio stream, handed over in odd-sized pieces the way a busy network stack can. No server, no timing. */
+    @Test fun readsThatEndInsideASampleLoseNoPackets() {
+        val stream = java.io.ByteArrayInputStream("RTL0".toByteArray() + ByteArray(8) + fmIq(audio(), noise = 2.0, offsetHz = 0.0))
+        val sock = object : Socket() {
+            override fun getInputStream() = object : java.io.FilterInputStream(stream) {
+                override fun read(b: ByteArray, off: Int, len: Int) = super.read(b, off, minOf(len, 4095))
+            }
+            override fun getOutputStream() = java.io.ByteArrayOutputStream()
+        }
+        val got = ArrayList<String>()
+        RtlAprs.receive(sock, 144.39, { true }) { got += hex(it) }
+        assertEquals(expected(), got)
+    }
+
     @Test fun aMistunedReceiverStillDecodes() {
         assertEquals(expected(), decodeThroughFakeDriver(fmIq(audio(), noise = 2.0, offsetHz = 2500.0)))
     }

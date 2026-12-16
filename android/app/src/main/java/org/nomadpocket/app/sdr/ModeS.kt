@@ -44,12 +44,13 @@ object ModeS {
     /** Finds messages in a stream of unsigned 8-bit I/Q at [SAMPLE_RATE], keeping the tail between calls. */
     class Demodulator {
         private var tail = IntArray(0)
+        private val pairs = IqPairs()
 
         fun feed(iq: ByteArray, length: Int = iq.size): List<ByteArray> {
-            val n = length / 2
-            val m = IntArray(tail.size + n)
+            val m = IntArray(tail.size + pairs.count(length))
             System.arraycopy(tail, 0, m, 0, tail.size)
-            for (k in 0 until n) m[tail.size + k] = MAG[((iq[2 * k].toInt() and 0xFF) shl 8) or (iq[2 * k + 1].toInt() and 0xFF)]
+            var at = tail.size
+            pairs.each(iq, length) { i, q -> m[at++] = MAG[(i shl 8) or q] }
             val out = ArrayList<ByteArray>()
             val need = PREAMBLE + LONG_BITS * 2 + 2
             var j = 0
